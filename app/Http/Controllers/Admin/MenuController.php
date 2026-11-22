@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Menu;
 use App\Models\Category;
+use App\Services\ImageOptimizer;
 
 class MenuController extends Controller
 {
@@ -36,7 +37,7 @@ class MenuController extends Controller
             'kategori'  => ['required', 'string'],
             'harga'     => ['required', 'numeric', 'min:0'],
             'deskripsi' => ['nullable', 'string'],
-            'foto'      => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
+            'foto'      => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'terlaris'  => ['nullable', 'boolean'],
         ], [
             'nama_menu.required' => 'Nama menu wajib diisi.',
@@ -44,7 +45,7 @@ class MenuController extends Controller
             'harga.numeric' => 'Harga menu harus berupa angka.',
             'foto.image' => 'File foto harus berupa gambar valid.',
             'foto.mimes' => 'Format foto harus berupa JPG, PNG, atau WEBP.',
-            'foto.max' => 'Ukuran foto maksimal adalah 10 MB.',
+            'foto.max' => 'Ukuran foto maksimal adalah 5 MB.',
         ]);
 
         $gambarPath = null;
@@ -59,13 +60,7 @@ class MenuController extends Controller
             $targetPath = $targetDir . DIRECTORY_SEPARATOR . $filename;
 
             $realPath = $file->getRealPath();
-            $saved = false;
-            if ($realPath && file_exists($realPath)) {
-                $saved = @copy($realPath, $targetPath);
-            }
-            if (!$saved && method_exists($file, 'getContent')) {
-                $saved = (file_put_contents($targetPath, $file->getContent()) !== false);
-            }
+            $saved = ImageOptimizer::optimizeAndSave($file, $targetPath, 800, 800, 82);
 
             if ($saved) {
                 $gambarPath = 'images/menus/' . $filename;
@@ -106,7 +101,7 @@ class MenuController extends Controller
             'kategori'  => ['required', 'string'],
             'harga'     => ['required', 'numeric', 'min:0'],
             'deskripsi' => ['nullable', 'string'],
-            'foto'      => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
+            'foto'      => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'terlaris'  => ['nullable', 'boolean'],
         ], [
             'nama_menu.required' => 'Nama menu wajib diisi.',
@@ -114,7 +109,7 @@ class MenuController extends Controller
             'harga.numeric' => 'Harga menu harus berupa angka.',
             'foto.image' => 'File foto harus berupa gambar valid.',
             'foto.mimes' => 'Format foto harus berupa JPG, PNG, atau WEBP.',
-            'foto.max' => 'Ukuran foto maksimal adalah 10 MB.',
+            'foto.max' => 'Ukuran foto maksimal adalah 5 MB.',
         ]);
 
         $category = Category::where('slug', $validated['kategori'])->first();
@@ -149,13 +144,7 @@ class MenuController extends Controller
             }
 
             $realPath = $file->getRealPath();
-            $saved = false;
-            if ($realPath && file_exists($realPath)) {
-                $saved = @copy($realPath, $targetPath);
-            }
-            if (!$saved && method_exists($file, 'getContent')) {
-                $saved = (file_put_contents($targetPath, $file->getContent()) !== false);
-            }
+            $saved = ImageOptimizer::optimizeAndSave($file, $targetPath, 800, 800, 82);
 
             if ($saved) {
                 $menuData['gambar'] = 'images/menus/' . $filename;

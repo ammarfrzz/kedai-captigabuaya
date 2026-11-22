@@ -250,6 +250,7 @@
         if (alertModal) {
             alertModal.style.display = 'flex';
             alertModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
         }
         if (alertBtnClose) alertBtnClose.focus();
     };
@@ -284,6 +285,12 @@
                 alertIconWrap.style.background = '#FEE2E2';
                 alertIconWrap.style.borderColor = '#FECACA';
             }
+        } else if (type === 'info') {
+            if (iconInfo) iconInfo.style.display = 'block';
+            if (alertIconWrap) {
+                alertIconWrap.style.background = '#E0F2FE';
+                alertIconWrap.style.borderColor = '#BAE6FD';
+            }
         } else {
             if (iconWarning) iconWarning.style.display = 'block';
             if (alertIconWrap) {
@@ -295,6 +302,7 @@
         if (alertModal) {
             alertModal.style.display = 'flex';
             alertModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
         }
         if (alertBtnClose) alertBtnClose.focus();
     };
@@ -303,6 +311,13 @@
         if (!alertModal) return;
         alertModal.style.display = 'none';
         alertModal.setAttribute('aria-hidden', 'true');
+        
+        // Kembalikan overflow body kecuali jika drawer keranjang masih aktif
+        const cartDrawer = document.getElementById('cartDrawer');
+        if (!cartDrawer || !cartDrawer.classList.contains('active')) {
+            document.body.style.overflow = '';
+        }
+
         if (typeof alertCloseCallback === 'function') {
             const cb = alertCloseCallback;
             alertCloseCallback = null;
@@ -314,6 +329,13 @@
         if (!alertModal) return;
         alertModal.style.display = 'none';
         alertModal.setAttribute('aria-hidden', 'true');
+
+        // Kembalikan overflow body kecuali jika drawer keranjang masih aktif
+        const cartDrawer = document.getElementById('cartDrawer');
+        if (!cartDrawer || !cartDrawer.classList.contains('active')) {
+            document.body.style.overflow = '';
+        }
+
         if (typeof alertCancelCallback === 'function') {
             const cb = alertCancelCallback;
             alertCancelCallback = null;

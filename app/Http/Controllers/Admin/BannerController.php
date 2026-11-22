@@ -39,12 +39,12 @@ class BannerController extends Controller
     {
         $request->validate([
             'media_id' => 'required|string',
-            'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:20480',
+            'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
             'custom_url' => 'nullable|url|max:1000',
         ], [
             'image_file.image' => 'Berkas yang diunggah harus berupa gambar valid.',
             'image_file.mimes' => 'Format file gambar harus JPG, PNG, WEBP, atau SVG.',
-            'image_file.max' => 'Ukuran file banner maksimal adalah 20 MB.',
+            'image_file.max' => 'Ukuran file banner maksimal adalah 5 MB.',
             'custom_url.url' => 'Format tautan URL tidak valid.',
         ]);
 

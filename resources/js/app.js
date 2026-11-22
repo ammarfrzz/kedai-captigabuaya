@@ -722,7 +722,56 @@ document.addEventListener('click', (e) => {
     showToast(`${name} ditambahkan ke keranjang!`);
 }, true);
 
-// Event listener "Pesan Sekarang" (Tambahkan ke keranjang yang sudah ada & langsung arahkan ke Halaman Pembayaran)
+// Helper modal konfirmasi pemesanan (Dine-in / Bungkus langsung di kedai)
+const promptDineInNotice = (onProceed) => {
+    const noticeTitle = 'Informasi Layanan Pesanan';
+    const noticeMsg = 'Pastikan Anda sudah berada di Kedai Cap Tiga Buaya saat ingin melakukan pemesanan online ini.';
+
+    if (typeof window.showCustomConfirm === 'function') {
+        window.showCustomConfirm({
+            title: noticeTitle,
+            message: noticeMsg,
+            type: 'info',
+            confirmText: 'Paham & Lanjut',
+            cancelText: 'Batal',
+            onConfirm: onProceed
+        });
+    } else {
+        setTimeout(() => {
+            if (typeof window.showCustomConfirm === 'function') {
+                window.showCustomConfirm({
+                    title: noticeTitle,
+                    message: noticeMsg,
+                    type: 'info',
+                    confirmText: 'Paham & Lanjut',
+                    cancelText: 'Batal',
+                    onConfirm: onProceed
+                });
+            } else {
+                onProceed();
+            }
+        }, 50);
+    }
+};
+
+// Event listener "Lanjut ke Pembayaran" dari Keranjang Drawer
+if (cartDrawerCheckoutBtn) {
+    cartDrawerCheckoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const cart = getCart();
+        if (Object.keys(cart).length === 0) {
+            showToast('Keranjang Anda masih kosong');
+            return;
+        }
+
+        const targetUrl = cartDrawerCheckoutBtn.getAttribute('href') || '/pembayaran';
+        promptDineInNotice(() => {
+            window.location.href = targetUrl;
+        });
+    });
+}
+
+// Event listener "Pesan Sekarang" (Tambahkan ke keranjang yang sudah ada & konfirmasi popup lalu arahkan ke Halaman Pembayaran)
 let lastBuyNowTime = 0;
 document.addEventListener('click', (e) => {
     const btn = e.target.closest('.btn-buy-now');
@@ -733,32 +782,31 @@ document.addEventListener('click', (e) => {
 
     const now = Date.now();
     if (now - lastBuyNowTime < 600 || btn.dataset.isBuying === 'true') return;
-    lastBuyNowTime = now;
-    btn.dataset.isBuying = 'true';
-    btn.style.pointerEvents = 'none';
-    setTimeout(() => {
-        btn.dataset.isBuying = 'false';
-        btn.style.pointerEvents = '';
-    }, 600);
 
     const id = btn.dataset.id;
     const name = btn.dataset.name;
     const price = parseInt(btn.dataset.price, 10);
     const img = btn.dataset.img;
-
-    // Tambahkan menu yang diklik ke dalam keranjang yang sudah ada (tidak mengosongkan pesanan sebelumnya)
-    const cart = getCart();
-    if (cart[id]) {
-        cart[id].qty += 1;
-    } else {
-        cart[id] = { id, name, price, img, qty: 1 };
-    }
-
-    saveCart(cart);
-    updateCartUI();
-
     const paymentUrl = btn.dataset.paymentUrl || '/pembayaran';
-    window.location.href = paymentUrl;
+
+    promptDineInNotice(() => {
+        lastBuyNowTime = Date.now();
+        btn.dataset.isBuying = 'true';
+        btn.style.pointerEvents = 'none';
+
+        // Tambahkan menu yang diklik ke dalam keranjang yang sudah ada
+        const cart = getCart();
+        if (cart[id]) {
+            cart[id].qty += 1;
+        } else {
+            cart[id] = { id, name, price, img, qty: 1 };
+        }
+
+        saveCart(cart);
+        updateCartUI();
+
+        window.location.href = paymentUrl;
+    });
 }, true);
 
 // Expose updateCartUI secara global agar modal/bar lain bisa menyegarkan status keranjang

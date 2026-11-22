@@ -14,10 +14,10 @@
 
     <title>@yield('title', 'Kedai Cap Tigabuaya – Kehangatan Rasa Dalam Setiap Suapan')</title>
 
-    <!-- Typography: Plus Jakarta Sans (Clean Modern Sans) & Playfair Display (Luxury Editorial Serif matching reference) -->
+    <!-- Typography: Plus Jakarta Sans & Playfair Display (Optimized weights & font-display:swap) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Vite Assets -->
     @vite([

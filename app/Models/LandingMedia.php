@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Support\Facades\Storage;
+use App\Services\ImageOptimizer;
 
 class LandingMedia
 {
     protected static string $storageFile = 'landing_media.json';
+    protected static ?array $cachedAll = null;
+    protected static ?array $cachedStored = null;
 
     /**
      * Definisi default slot media / gambar di website landing page
@@ -131,10 +134,14 @@ class LandingMedia
      */
     public static function all(): array
     {
+        if (self::$cachedAll !== null) {
+            return self::$cachedAll;
+        }
+
         $defaults = self::defaults();
         $stored = self::getStoredCustomizations();
 
-        return array_map(function ($item) use ($stored) {
+        self::$cachedAll = array_map(function ($item) use ($stored) {
             $id = $item['id'];
             if (isset($stored[$id])) {
                 $item['custom_url'] = $stored[$id]['custom_url'] ?? $item['custom_url'];
@@ -145,6 +152,8 @@ class LandingMedia
             $item['url'] = self::resolveUrl($item);
             return $item;
         }, $defaults);
+
+        return self::$cachedAll;
     }
 
     /**
@@ -190,13 +199,10 @@ class LandingMedia
             $targetPath = $targetDir . DIRECTORY_SEPARATOR . $filename;
 
             $realPath = $uploadedFile->getRealPath();
-            $moved = false;
-            if ($realPath && file_exists($realPath)) {
-                $moved = @copy($realPath, $targetPath);
-            }
-            if (!$moved && method_exists($uploadedFile, 'getContent')) {
-                $moved = (file_put_contents($targetPath, $uploadedFile->getContent()) !== false);
-            }
+            // Resolusi banner disesuaikan: hero maks 1920x1080, lainnya maks 1200x1200
+            $maxW = ($id === 'hero_bg') ? 1920 : 1200;
+            $maxH = ($id === 'hero_bg') ? 1080 : 1200;
+            $moved = ImageOptimizer::optimizeAndSave($uploadedFile, $targetPath, $maxW, $maxH, 82);
 
             if ($moved) {
                 $customUrl = asset('images/banners/' . $filename);
@@ -292,18 +298,26 @@ class LandingMedia
 
     protected static function getStoredCustomizations(): array
     {
+        if (self::$cachedStored !== null) {
+            return self::$cachedStored;
+        }
+
         if (Storage::disk('local')->exists(self::$storageFile)) {
             $json = Storage::disk('local')->get(self::$storageFile);
             $decoded = json_decode($json, true);
             if (is_array($decoded)) {
-                return $decoded;
+                self::$cachedStored = $decoded;
+                return self::$cachedStored;
             }
         }
-        return [];
+        self::$cachedStored = [];
+        return self::$cachedStored;
     }
 
     protected static function saveStoredCustomizations(array $data): void
     {
+        self::$cachedStored = $data;
+        self::$cachedAll = null;
         Storage::disk('local')->put(self::$storageFile, json_encode($data, JSON_PRETTY_PRINT));
     }
 }

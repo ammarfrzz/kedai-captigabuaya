@@ -180,7 +180,7 @@
                 <div style="border:2px dashed var(--border); border-radius:var(--radius-md); padding:16px; text-align:center; background:var(--bg); cursor:pointer;" onclick="document.getElementById('inputImageFile').click()">
                     <i class="fa-solid fa-cloud-arrow-up" style="font-size:28px; color:var(--green-600); margin-bottom:8px;"></i>
                     <div style="font-size:13px; font-weight:600; color:var(--text-1);" id="fileNameDisplay">Klik untuk memilih foto baru dari perangkat</div>
-                    <div style="font-size:11px; color:var(--text-3); margin-top:4px;">Format didukung: JPG, PNG, WEBP, SVG (Maks. 20 MB)</div>
+                    <div style="font-size:11px; color:var(--text-3); margin-top:4px;">Format didukung: JPG, PNG, WEBP, SVG (Maks. 5 MB)</div>
                 </div>
                 <input type="file" name="image_file" id="inputImageFile" accept="image/*" style="display:none;" onchange="handleFileSelected(this)">
             </div>
@@ -273,7 +273,7 @@
     function handleFileSelected(input) {
         if (input.files && input.files[0]) {
             const file = input.files[0];
-            const maxMb = 20;
+            const maxMb = 5;
             if (file.size > maxMb * 1024 * 1024) {
                 alert('Ukuran file terlalu besar (' + (file.size / 1024 / 1024).toFixed(1) + ' MB). Maksimal ukuran file adalah ' + maxMb + ' MB.');
                 input.value = '';
