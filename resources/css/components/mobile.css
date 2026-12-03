@@ -1284,3 +1284,65 @@
         flex: 0 0 auto;
     }
 }
+
+/* ═══════════════════════════════════════════════════════
+   DASHBOARD ADMIN — SIDEBAR DRAWER (≤ 900px)
+   Tujuan: bagian profil pengguna + tombol "Keluar" di
+   bawah sidebar tidak tertutup/terpotong di perangkat
+   mobile (termasuk yang punya home-indicator / address bar).
+   ═══════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+    /* Tinggi memakai dvh agar mengikuti area viewport yang
+       benar-benar terlihat (bukan 100vh yang kadang lebih
+       tinggi dari layar dan memotong isi bawah). */
+    .sidebar {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100vh;
+        min-height: 100dvh;
+        max-height: 100dvh;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Footer profil + logout diberi ruang ekstra di bawah,
+       termasuk area aman (notch/home-indicator). flex-shrink
+       mencegahnya tertekan mengecil saat menu panjang. */
+    .sidebar-footer {
+        flex-shrink: 0;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Area sentuh yang nyaman dan tidak mepet tepi bawah. */
+    .sidebar-user {
+        min-height: 44px;
+        padding: 8px;
+    }
+
+    .btn-logout {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 10px 8px;
+    }
+}
+
+/* Layar mobile dengan tinggi terbatas (mis. landscape)
+   dirapatkan agar footer tetap terjangkau tanpa scroll
+   berlebihan. */
+@media (max-width: 900px) and (max-height: 600px) {
+    .sidebar-brand {
+        padding-block: 12px;
+    }
+
+    .nav-item a,
+    .nav-folder-btn {
+        padding-block: 9px;
+    }
+
+    .sidebar-section-label {
+        padding-block: 8px 4px;
+    }
+}
