@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Admin - Kedai Cap Tiga Buaya</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v={{ filemtime(public_path('favicon.ico')) }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -368,27 +369,127 @@
             gap: 6px;
         }
 
-        /* Responsive */
+        /* ── RESPONSIVE: gambar hero jadi background halaman, form jadi kartu putih ── */
         @media (max-width: 992px) {
+            body {
+                display: block;
+                min-height: 100vh;
+                padding: 16px;
+                background-color: #0b2214;
+                background-image: none;
+            }
+
+            /* Latar hero versi blur (mobile/tablet saja, desktop tidak berubah) */
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                background-image:
+                    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
+                    url("{{ asset('images/hero-bg.jpg') }}");
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+                filter: blur(12px);
+                transform: scale(1.06);
+                pointer-events: none;
+            }
+
+            /* Panel gambar kiri tidak ditampilkan terpisah; gambarnya dipakai sebagai background body */
             .brand-panel {
                 display: none;
             }
 
-            .form-panel {
-                flex: 1;
-                padding: 40px 24px;
+            .login-container {
+                display: flex;
+                width: 100%;
+                min-height: calc(100vh - 32px);
+                align-items: center;
                 justify-content: center;
+                position: relative;
+                z-index: 1;
+            }
+
+            .form-panel {
+                flex: 0 1 420px;
+                width: 100%;
+                max-width: 420px;
+                background: #ffffff;
+                border-radius: 16px;
+                padding: 30px 22px;
+                justify-content: center;
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+                overflow: visible;
+                margin: 0 auto;
             }
 
             .form-content {
                 margin: 0 auto;
+                padding-top: 26px;
             }
 
-            .form-panel-top {
-                position: absolute;
-                top: 24px;
-                right: 24px;
-                margin-bottom: 0;
+            .form-logo-top-right {
+                top: 16px;
+                right: 18px;
+            }
+
+            .form-logo-img {
+                max-width: 84px;
+                max-height: 40px;
+            }
+
+            .form-title {
+                font-size: 23px;
+            }
+
+            /* Cegah iPhone zoom otomatis saat input difokuskan */
+            .form-input {
+                font-size: 16px;
+            }
+
+            .floating-label {
+                font-size: 16px;
+            }
+
+            .toggle-password {
+                width: 44px;
+                height: 44px;
+                right: 2px;
+                font-size: 16px;
+            }
+
+            .remember-checkbox {
+                width: 20px;
+                height: 20px;
+            }
+
+            .remember-wrapper {
+                margin: 18px 0 22px;
+                min-height: 44px;
+            }
+
+            .btn-submit {
+                min-height: 48px;
+                font-size: 15px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            body {
+                padding: 10px;
+            }
+
+            .login-container {
+                min-height: calc(100vh - 20px);
+            }
+
+            .form-panel {
+                padding: 26px 16px;
+            }
+
+            .form-title {
+                font-size: 21px;
             }
         }
     </style>

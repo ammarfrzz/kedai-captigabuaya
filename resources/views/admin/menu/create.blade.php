@@ -34,7 +34,7 @@
             </ul>
         </div>
     @endif
-<div style="display:grid; grid-template-columns:1fr 400px; gap:24px; align-items:stretch;">
+<div class="editor-grid">
 
     <!-- INFORMASI DASAR (KIRI) -->
     <div class="section-card" style="margin-bottom:0; display:flex; flex-direction:column;">
@@ -100,7 +100,7 @@
         </div>
         <div class="section-card-body" style="display:flex; flex-direction:column; align-items:center; text-align:center; padding:28px 20px 24px; flex:1;">
             <!-- PREVIEW GAMBAR (DIBESARKAN & KE ATAS) -->
-            <div id="preview-container" style="width:240px; height:175px; border-radius:12px; overflow:hidden; border:1.5px dashed var(--border); margin-bottom:10px; background:#f8faf9; display:flex; align-items:center; justify-content:center;">
+            <div id="preview-container" style="width:100%; max-width:240px; height:175px; border-radius:12px; overflow:hidden; border:1.5px dashed var(--border); margin-bottom:10px; background:#f8faf9; display:flex; align-items:center; justify-content:center;">
                 <div id="preview-placeholder" style="display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--text-3);">
                     <i class="fa-solid fa-cloud-arrow-up" style="font-size:32px;"></i>
                     <span style="font-size:12px;">Belum ada foto</span>

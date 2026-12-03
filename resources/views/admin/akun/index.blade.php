@@ -435,6 +435,8 @@
         flex-direction: column;
         align-items: center;
         text-align: center;
+        padding: 16px 16px 18px;
+        gap: 14px;
     }
     .account-hero-title-row {
         justify-content: center;
@@ -444,6 +446,32 @@
     }
     .form-grid-2 {
         grid-template-columns: 1fr;
+    }
+    /* Navigasi tab jadi 2 kolom rapi, tidak meluber di 320px */
+    .account-nav-bar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 0;
+        gap: 0;
+    }
+    .account-nav-item {
+        justify-content: center;
+        padding: 13px 6px;
+        font-size: 12.5px;
+        white-space: nowrap;
+    }
+    .account-nav-item i {
+        font-size: 13px;
+    }
+    .account-box-header {
+        padding: 16px;
+    }
+    .account-box-body {
+        padding: 16px;
+    }
+    .account-setting-row {
+        gap: 12px;
+        padding: 14px;
     }
 }
 </style>

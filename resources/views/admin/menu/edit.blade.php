@@ -34,7 +34,7 @@
             </ul>
         </div>
     @endif
-<div style="display:grid; grid-template-columns:1fr 400px; gap:24px; align-items:stretch;">
+<div class="editor-grid">
     <!-- INFORMASI DASAR (KIRI) -->
     <div class="section-card" style="margin-bottom:0; display:flex; flex-direction:column;">
         <div class="section-card-header">
@@ -105,7 +105,7 @@
         </div>
         <div class="section-card-body" style="display:flex; flex-direction:column; align-items:center; text-align:center; padding:28px 20px 24px; flex:1;">
             <!-- PREVIEW GAMBAR ASLI DARI KATALOG (DIBESARKAN & KE ATAS) -->
-            <div style="width:240px; height:175px; border-radius:12px; overflow:hidden; border:1px solid var(--border); margin-bottom:10px; background:#fff; box-shadow:var(--shadow-sm);">
+            <div style="width:100%; max-width:240px; height:175px; border-radius:12px; overflow:hidden; border:1px solid var(--border); margin-bottom:10px; background:#fff; box-shadow:var(--shadow-sm);">
                 <img id="menu-photo-preview" src="{{ $currentGambar }}" alt="{{ $currentNama }}" style="width:100%; height:100%; object-fit:cover; display:block;">
             </div>
 

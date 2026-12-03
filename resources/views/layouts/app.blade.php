@@ -7,6 +7,9 @@
     <meta name="keywords" content="kedai makan, nasi uduk, rendang, masakan Indonesia, warung makan, pesan makanan">
     <meta name="author" content="Kedai Cap Tigabuaya">
 
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v={{ filemtime(public_path('favicon.ico')) }}">
+
     <!-- Open Graph -->
     <meta property="og:title" content="Kedai Cap Tigabuaya – Kehangatan Rasa Dalam Setiap Suapan">
     <meta property="og:description" content="Warisan rasa tiga generasi dengan cita rasa autentik Indonesia.">
@@ -27,6 +30,7 @@
         'resources/css/components/sections.css',
         'resources/css/components/footer.css',
         'resources/css/components/cart.css',
+        'resources/css/components/mobile.css',
         'resources/js/app.js',
     ])
 

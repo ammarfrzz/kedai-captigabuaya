@@ -6,6 +6,8 @@
     <meta name="description" content="Admin Panel – Kedai Cap Tiga Buaya">
     <title>@yield('title', 'Dashboard Admin') – Kedai Cap Tiga Buaya</title>
 
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v={{ filemtime(public_path('favicon.ico')) }}">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1070,13 +1072,230 @@
             .stat-grid { grid-template-columns: 1fr 1fr; }
             .dash-bottom-grid { grid-template-columns: 1fr; }
         }
+
+        /* ── EDITOR GRID (Tambah / Edit Menu) ── */
+        .editor-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        /* ══════════════════ MOBILE ADMIN (≤ 900px) ══════════════════ */
+        .mobile-topbar,
+        .sidebar-backdrop { display: none; }
+
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+                font-size: 14px;
+            }
+
+            body.admin-nav-open { overflow: hidden; }
+
+            /* ── TOPBAR MOBILE ── */
+            .mobile-topbar {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                height: 58px;
+                padding: 0 14px;
+                background: var(--green-800);
+                border-bottom: 1px solid rgba(255, 255, 255, .08);
+                position: sticky;
+                top: 0;
+                z-index: 150;
+            }
+
+            .mobile-menu-btn {
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+                border: 1px solid rgba(255, 255, 255, .2);
+                background: rgba(255, 255, 255, .1);
+                color: #fff;
+                font-size: 17px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+
+            .mobile-menu-btn:active { background: rgba(255, 255, 255, .2); }
+
+            .mobile-topbar-title {
+                font-size: 14px;
+                font-weight: 700;
+                color: #fff;
+                letter-spacing: .2px;
+            }
+
+            .mobile-topbar-spacer { flex: 1; }
+
+            .mobile-topbar-link {
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+                border: 1px solid rgba(255, 255, 255, .2);
+                background: rgba(255, 255, 255, .1);
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 15px;
+                text-decoration: none;
+                flex-shrink: 0;
+            }
+
+            /* ── SIDEBAR JADI DRAWER ── */
+            .sidebar {
+                position: fixed;
+                inset: 0 auto 0 0;
+                width: min(280px, 84vw);
+                height: 100%;
+                transform: translateX(-100%);
+                transition: transform .28s ease;
+                box-shadow: 0 0 40px rgba(0, 0, 0, .35);
+                z-index: 200;
+            }
+
+            .sidebar.open { transform: translateX(0); }
+
+            .sidebar-backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 31, 19, .5);
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity .28s ease, visibility .28s ease;
+                z-index: 190;
+            }
+
+            .sidebar-backdrop.show { opacity: 1; visibility: visible; }
+
+            .admin-wrap { width: 100%; min-height: 100vh; }
+
+            /* ── KONTEN ── */
+            .page-content { padding: 18px 16px 28px; }
+
+            .page-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 14px;
+                margin-bottom: 18px;
+            }
+
+            .page-header-left h1 { font-size: 20px; }
+            .page-header-left p { font-size: 13px; }
+
+            .page-header-right {
+                width: 100%;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .page-header-right .btn {
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+
+            .back-link {
+                min-height: 44px;
+                display: inline-flex;
+                align-items: center;
+            }
+
+            .stat-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                margin-bottom: 16px;
+            }
+
+            .stat-card { padding: 14px 16px; }
+            .stat-value { font-size: 20px; }
+
+            .form-row { grid-template-columns: 1fr; gap: 0; }
+
+            .card-body { padding: 16px; }
+            .section-card-header { padding: 14px 16px !important; }
+            .section-card-body { padding: 16px !important; }
+
+            .table-wrap { border-radius: var(--radius-sm); }
+            .data-table { min-width: 680px; }
+            .data-table thead th { padding: 10px 12px; }
+            .data-table tbody td { padding: 11px 12px; }
+
+            .toolbar-search {
+                min-width: 0;
+                flex: 1 1 100%;
+                max-width: none !important;
+            }
+
+            .toolbar-select,
+            .toolbar-filter { min-height: 44px; }
+
+            .icon-btn { width: 40px; height: 40px; }
+
+            .btn {
+                min-height: 44px;
+                padding: 11px 18px;
+            }
+
+            .btn-sm { min-height: 40px; }
+
+            .form-control {
+                font-size: 16px;
+                padding: 12px 14px;
+            }
+
+            select.form-control { padding-right: 36px; }
+            textarea.form-control { min-height: 120px; }
+
+            .upload-zone { padding: 26px 14px; }
+
+            .tab-btn { padding: 11px 10px; font-size: 13px; }
+
+            .footer-bar {
+                padding: 12px 16px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .footer-bar-left { margin-right: 0; flex: 1 1 100%; }
+            .footer-bar .btn { flex: 1 1 auto; justify-content: center; }
+
+            .editor-grid { grid-template-columns: 1fr; gap: 16px; }
+
+            .avatar-wrap img { width: 76px; height: 76px; }
+
+            .dash-bottom-grid { gap: 16px; }
+            .chart-placeholder { height: 160px; }
+        }
     </style>
     @stack('styles')
 </head>
 <body>
 
+    <!-- TOPBAR MOBILE (hanya tampil di HP) -->
+    <div class="mobile-topbar">
+        <button type="button" class="mobile-menu-btn" id="adminMenuBtn" onclick="toggleAdminSidebar()"
+                aria-label="Buka menu admin" aria-controls="adminSidebar" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <span class="mobile-topbar-title">Admin Panel</span>
+        <span class="mobile-topbar-spacer"></span>
+        <a href="{{ route('home') }}" target="_blank" class="mobile-topbar-link" title="Lihat Website" aria-label="Lihat Website">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        </a>
+    </div>
+
+    <!-- BACKDROP DRAWER -->
+    <div class="sidebar-backdrop" id="adminSidebarBackdrop" onclick="closeAdminSidebar()"></div>
+
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="adminSidebar">
         <a href="{{ route('admin.dashboard') }}" class="sidebar-brand">
             <img src="{{ asset('images/logo.png') }}" alt="Logo Kedai Cap Tiga Buaya">
             <div class="sidebar-brand-text">
@@ -1185,6 +1404,57 @@
                 list.style.display = 'block';
             }
         }
+
+        /* ── Sidebar mobile (drawer) ── */
+        function openAdminSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            const backdrop = document.getElementById('adminSidebarBackdrop');
+            const btn = document.getElementById('adminMenuBtn');
+            if (!sidebar) return;
+            sidebar.classList.add('open');
+            if (backdrop) backdrop.classList.add('show');
+            document.body.classList.add('admin-nav-open');
+            if (btn) btn.setAttribute('aria-expanded', 'true');
+        }
+
+        function closeAdminSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            if (!sidebar) return;
+            sidebar.classList.remove('open');
+            const backdrop = document.getElementById('adminSidebarBackdrop');
+            if (backdrop) backdrop.classList.remove('show');
+            document.body.classList.remove('admin-nav-open');
+            const btn = document.getElementById('adminMenuBtn');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+
+        function toggleAdminSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            if (!sidebar) return;
+            if (sidebar.classList.contains('open')) {
+                closeAdminSidebar();
+            } else {
+                openAdminSidebar();
+            }
+        }
+
+        // Tutup drawer setelah menu diklik (hanya di HP)
+        document.querySelectorAll('#adminSidebar a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                if (window.matchMedia('(max-width: 900px)').matches) {
+                    closeAdminSidebar();
+                }
+            });
+        });
+
+        // Tutup saat layar melebar ke desktop atau tombol Esc ditekan
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 900) closeAdminSidebar();
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeAdminSidebar();
+        });
     </script>
 
     {{-- Admin Custom Modal (Popup Alert & Confirm) --}}

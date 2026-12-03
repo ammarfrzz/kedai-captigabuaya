@@ -68,7 +68,7 @@
 </div>
 
 <!-- MEDIA CARDS GRID -->
-<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:20px; margin-bottom:40px;">
+<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap:20px; margin-bottom:40px;">
     @forelse($filteredMedia as $media)
     <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; box-shadow:var(--shadow-sm); display:flex; flex-direction:column; transition:transform 0.2s, box-shadow 0.2s;">
         <!-- IMAGE PREVIEW HEADER -->

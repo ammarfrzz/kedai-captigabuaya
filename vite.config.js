@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/css/components/footer.css',
                 'resources/css/components/cart.css',
                 'resources/css/components/payment.css',
+                'resources/css/components/mobile.css',
                 'resources/js/app.js',
             ],
             refresh: true,

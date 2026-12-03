@@ -7,7 +7,7 @@
     <title>Pembayaran &amp; Checkout – Kedai Cap Tiga Buaya</title>
 
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v={{ filemtime(public_path('favicon.ico')) }}">
 
     <!-- Typography: Plus Jakarta Sans & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,6 +18,7 @@
     @vite([
         'resources/css/app.css',
         'resources/css/components/payment.css',
+        'resources/css/components/mobile.css',
     ])
 </head>
 <body class="payment-page">
@@ -34,7 +35,7 @@
                 <span class="payment-header__title">Kedai Cap Tiga Buaya</span>
             </div>
 
-            <a href="{{ url('/#katalog') }}" class="payment-header__back-btn" id="paymentBackBtn">
+            <a href="{{ url('/#katalog') }}" class="payment-header__back-btn" id="paymentBackBtn" aria-label="Kembali pilih menu">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="19" y1="12" x2="5" y2="12"></line>
                     <polyline points="12 19 5 12 12 5"></polyline>
@@ -64,11 +65,11 @@
                     </div>
 
                     {{-- Informasi Pemesanan Di Tempat --}}
-                    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 3px solid #234E2F; border-radius: 8px; padding: 10px 14px; margin-bottom: 1.25rem;">
-                        <span style="display: block; font-size: 0.82rem; font-weight: 700; color: #1E293B; margin-bottom: 2px;">
+                    <div class="payment-note" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 3px solid #234E2F; border-radius: 8px; padding: 10px 14px; margin-bottom: 1.25rem;">
+                        <span class="payment-note__title" style="display: block; font-size: 0.82rem; font-weight: 700; color: #1E293B; margin-bottom: 2px;">
                             Pemesanan Khusus di Kedai
                         </span>
-                        <p style="margin: 0; font-size: 0.8rem; color: #64748B; line-height: 1.45;">
+                        <p class="payment-note__text" style="margin: 0; font-size: 0.8rem; color: #64748B; line-height: 1.45;">
                             Pastikan Anda sudah berada di lokasi kedai dan menempati meja sebelum memproses pesanan.
                         </p>
                     </div>
@@ -185,6 +186,34 @@
                     </div>
                 </div>
 
+            </div>
+
+            {{-- ── TOTAL & TOMBOL BAYAR (khusus mobile: tampil paling bawah,
+                 setelah Metode Pembayaran). Versi desktop tetap di dalam
+                 kartu Ringkasan Pesanan. ── --}}
+            <div class="payment-checkout-mobile">
+                <div class="payment-calc-rows">
+                    <div class="payment-calc-row">
+                        <span>Subtotal Menu</span>
+                        <strong id="calcSubtotalMobile">Rp 0</strong>
+                    </div>
+                    <div class="payment-calc-row">
+                        <span>Biaya Layanan</span>
+                        <span style="color: #15803D; font-weight: 700;">Gratis</span>
+                    </div>
+                    <div class="payment-calc-row payment-calc-row--grand">
+                        <span>Total Pembayaran</span>
+                        <span class="payment-grand-total" id="calcGrandTotalMobile">Rp 0</span>
+                    </div>
+                </div>
+
+                <button type="button" class="payment-btn-submit" id="btnConfirmPaymentMobile">
+                    <span>Bayar & Konfirmasi</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
             </div>
 
             {{-- ── RIGHT COLUMN: Ringkasan Pesanan & Tombol Checkout ── --}}
@@ -363,6 +392,9 @@
             const calcSubtotal = document.getElementById('calcSubtotal');
             const calcGrandTotal = document.getElementById('calcGrandTotal');
             const btnConfirmPayment = document.getElementById('btnConfirmPayment');
+            const calcSubtotalMobile = document.getElementById('calcSubtotalMobile');
+            const calcGrandTotalMobile = document.getElementById('calcGrandTotalMobile');
+            const btnConfirmPaymentMobile = document.getElementById('btnConfirmPaymentMobile');
             const custNameInput = document.getElementById('custName');
             const custTableInput = document.getElementById('custTable');
             const tableGroup = document.getElementById('tableGroup');
@@ -382,6 +414,19 @@
             let orderType = 'dine-in';
             let selectedMethod = null;
 
+            // Angka di HP dipindah ke bawah, jadi total disinkronkan ke dua tempat
+            function syncTotals(text) {
+                if (calcSubtotal) calcSubtotal.textContent = text;
+                if (calcGrandTotal) calcGrandTotal.textContent = text;
+                if (calcSubtotalMobile) calcSubtotalMobile.textContent = text;
+                if (calcGrandTotalMobile) calcGrandTotalMobile.textContent = text;
+            }
+
+            function setPayDisabled(state) {
+                if (btnConfirmPayment) btnConfirmPayment.disabled = state;
+                if (btnConfirmPaymentMobile) btnConfirmPaymentMobile.disabled = state;
+            }
+
             // 1. Render items pesanan
             function renderItems() {
                 const keys = Object.keys(cart);
@@ -392,13 +437,12 @@
                             <a href="{{ url('/#katalog') }}" class="payment-header__back-btn">Pilih Menu Sekarang</a>
                         </div>
                     `;
-                    calcSubtotal.textContent = 'Rp 0';
-                    calcGrandTotal.textContent = 'Rp 0';
-                    btnConfirmPayment.disabled = true;
+                    syncTotals('Rp 0');
+                    setPayDisabled(true);
                     return;
                 }
 
-                btnConfirmPayment.disabled = false;
+                setPayDisabled(false);
                 let html = '';
                 let subtotal = 0;
 
@@ -420,8 +464,7 @@
                 });
 
                 paymentItemsList.innerHTML = html;
-                calcSubtotal.textContent = formatRupiah(subtotal);
-                calcGrandTotal.textContent = formatRupiah(subtotal);
+                syncTotals(formatRupiah(subtotal));
             }
 
             renderItems();
@@ -780,6 +823,12 @@
                     orderReviewModal.setAttribute('aria-hidden', 'false');
                 }
             });
+
+            // Tombol bayar versi mobile meneruskan klik ke tombol asli
+            // supaya validasi & modal review tetap memakai alur yang sama.
+            if (btnConfirmPaymentMobile) {
+                btnConfirmPaymentMobile.addEventListener('click', () => btnConfirmPayment.click());
+            }
         });
     </script>
 

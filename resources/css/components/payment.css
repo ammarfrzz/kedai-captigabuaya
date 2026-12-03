@@ -473,6 +473,11 @@ body.payment-page,
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
 }
 
+/* Blok total + tombol bayar versi mobile (aktif hanya di <=767px) */
+.payment-checkout-mobile {
+    display: none;
+}
+
 .payment-items-list {
     max-height: 280px;
     overflow-y: auto;
