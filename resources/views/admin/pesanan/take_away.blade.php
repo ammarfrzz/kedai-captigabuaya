@@ -43,7 +43,7 @@
 </div>
 
 <!-- TABLE TAKE AWAY -->
-<div class="table-wrap">
+<div class="table-wrap order-cards">
     <table class="data-table">
         <thead>
             <tr>

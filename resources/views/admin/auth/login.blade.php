@@ -379,7 +379,7 @@
                 background-image: none;
             }
 
-            /* Latar hero versi blur (mobile/tablet saja, desktop tidak berubah) */
+            /* Latar hero versi tajam/jelas (mobile/tablet saja, desktop tidak berubah) */
             body::before {
                 content: "";
                 position: fixed;
@@ -391,8 +391,6 @@
                 background-size: cover;
                 background-position: center;
                 background-repeat: no-repeat;
-                filter: blur(12px);
-                transform: scale(1.06);
                 pointer-events: none;
             }
 
@@ -411,17 +409,39 @@
                 z-index: 1;
             }
 
+            /* Kartu login semi transparan (glass) agar menyatu dengan background */
             .form-panel {
                 flex: 0 1 420px;
                 width: 100%;
                 max-width: 420px;
-                background: #ffffff;
+                background: rgba(255, 255, 255, 0.78);
+                border: 1px solid rgba(255, 255, 255, 0.55);
                 border-radius: 16px;
                 padding: 30px 22px;
                 justify-content: center;
-                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+                -webkit-backdrop-filter: blur(16px) saturate(1.15);
+                backdrop-filter: blur(16px) saturate(1.15);
                 overflow: visible;
                 margin: 0 auto;
+            }
+
+            /* Input juga sedikit transparan supaya senada dengan kartu */
+            .form-panel .form-input {
+                background-color: rgba(255, 255, 255, 0.62);
+            }
+
+            .form-panel .form-input:focus {
+                background-color: rgba(255, 255, 255, 0.88);
+            }
+
+            .form-panel .floating-input:focus ~ .floating-label,
+            .form-panel .floating-input:not(:placeholder-shown) ~ .floating-label {
+                background: rgba(255, 255, 255, 0.92);
+            }
+
+            .form-panel .remember-checkbox {
+                background-color: rgba(255, 255, 255, 0.7);
             }
 
             .form-content {

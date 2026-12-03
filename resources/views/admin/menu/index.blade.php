@@ -39,7 +39,7 @@
 </div>
 
 <!-- TABLE -->
-<div class="table-wrap" style="margin-bottom:20px;">
+<div class="table-wrap menu-cards" style="margin-bottom:20px;">
     <table class="data-table">
         <thead>
             <tr>

@@ -1272,6 +1272,273 @@
 
             .dash-bottom-grid { gap: 16px; }
             .chart-placeholder { height: 160px; }
+
+            /* ── KELOLA MENU & PESANAN: tabel horizontal → kartu 2 kolom ── */
+            .menu-cards,
+            .order-cards {
+                background: transparent;
+                border: none;
+                box-shadow: none;
+                overflow: visible;
+            }
+
+            .menu-cards .data-table,
+            .order-cards .data-table {
+                display: block;
+                min-width: 0;
+            }
+
+            .menu-cards .data-table thead,
+            .order-cards .data-table thead { display: none; }
+
+            .menu-cards .data-table tbody,
+            .order-cards .data-table tbody {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+
+            .menu-cards .data-table tbody tr,
+            .order-cards .data-table tbody tr.order-row {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-md);
+                box-shadow: var(--shadow-sm);
+                padding: 10px;
+                box-sizing: border-box;
+            }
+
+            .menu-cards .data-table tbody tr:hover,
+            .order-cards .data-table tbody tr.order-row:hover { background: var(--surface); }
+
+            .menu-cards .data-table tbody td,
+            .order-cards .data-table tbody td {
+                display: block;
+                padding: 0 !important;
+                border: none !important;
+            }
+
+            /* ── MENU CARD (foto di atas, aksi di bawah) ── */
+            .menu-cards .data-table tbody tr.menu-row {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .menu-cards .data-table tbody td { width: 100%; max-width: none; height: auto; }
+
+            .menu-cards .data-table tbody td:nth-child(1) { order: 1; }
+            .menu-cards .data-table tbody td:nth-child(2) { order: 2; }
+            .menu-cards .data-table tbody td:nth-child(4) { order: 3; }
+            .menu-cards .data-table tbody td:nth-child(3) { order: 4; }
+            .menu-cards .data-table tbody td:nth-child(5) { order: 5; }
+            .menu-cards .data-table tbody td:nth-child(6) {
+                order: 6;
+                margin-top: auto;
+                padding-top: 8px !important;
+                border-top: 1px dashed var(--border) !important;
+            }
+
+            .menu-cards .data-table tbody td:nth-child(1) img {
+                width: 100% !important;
+                height: 104px !important;
+                object-fit: cover;
+                border-radius: 10px;
+                border: none !important;
+                display: block;
+            }
+
+            .menu-cards .data-table tbody td:nth-child(1) .menu-thumb {
+                width: 100%;
+                height: 104px;
+                border-radius: 10px;
+                font-size: 28px;
+            }
+
+            .menu-cards .data-table tbody td:nth-child(2) > div {
+                font-size: 13.5px !important;
+                line-height: 1.3;
+                min-height: 36px;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            .menu-cards .data-table tbody td:nth-child(4) {
+                font-size: 14.5px !important;
+                white-space: normal !important;
+            }
+
+            .menu-cards .data-table tbody td:nth-child(3) .badge,
+            .menu-cards .data-table tbody td:nth-child(5) .badge {
+                font-size: 10.5px !important;
+                padding: 2px 8px !important;
+                white-space: nowrap;
+            }
+
+            .menu-cards .data-table tbody td:nth-child(6) > div {
+                display: flex !important;
+                gap: 8px;
+            }
+
+            .menu-cards .data-table tbody td:nth-child(6) > div > a,
+            .menu-cards .data-table tbody td:nth-child(6) > div > form {
+                flex: 1;
+                margin: 0 !important;
+                display: block !important;
+            }
+
+            .menu-cards .data-table tbody td:nth-child(6) .icon-btn {
+                width: 100% !important;
+                height: 40px;
+            }
+
+            .menu-cards .data-table tbody tr:not(.menu-row) {
+                display: block;
+                grid-column: 1 / -1;
+            }
+
+            .menu-cards > div:last-child {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-sm);
+                margin-top: 12px;
+            }
+
+            /* ── PESANAN CARD (grid area) ── */
+            .order-cards .data-table tbody tr.order-row {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr);
+                grid-template-areas:
+                    "no"
+                    "cust"
+                    "items"
+                    "pay"
+                    "total"
+                    "actions";
+                align-items: start;
+                gap: 4px;
+            }
+
+            .order-cards .data-table tbody td:nth-child(1) {
+                grid-area: no;
+                min-width: 0;
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+
+            .order-cards .data-table tbody td:nth-child(2) {
+                grid-area: cust;
+                min-width: 0;
+            }
+
+            .order-cards .data-table tbody td:nth-child(2) > div:first-child {
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+
+            .order-cards .data-table tbody td:nth-child(3) {
+                grid-area: items;
+                min-width: 0;
+                max-width: none !important;
+                margin-top: 4px;
+            }
+
+            .order-cards .data-table tbody td:nth-child(3) > div:first-child {
+                white-space: normal !important;
+                overflow: visible !important;
+                text-overflow: clip !important;
+            }
+
+            /* Jenis pembayaran apa pun ikut baris penuh agar tidak terpotong */
+            .order-cards .data-table tbody td:nth-child(4) {
+                grid-area: pay;
+                display: flex !important;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 4px 8px;
+                margin-top: 2px;
+                text-align: left;
+                white-space: normal;
+                min-width: 0;
+            }
+
+            .order-cards .data-table tbody td:nth-child(4) .payment-badge-wrap { margin: 0; }
+
+            .order-cards .data-table tbody td:nth-child(4) .payment-method-text {
+                margin-top: 0 !important;
+                max-width: 100%;
+                text-align: right;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                font-size: 10.5px;
+            }
+
+            .order-cards .data-table tbody td:nth-child(4) .btn-mark-paid-wrap {
+                flex: 1 1 100%;
+                margin-top: 0 !important;
+            }
+
+            .order-cards .data-table tbody td:nth-child(4) .btn-mark-paid {
+                width: 100%;
+                justify-content: center;
+                min-height: 40px;
+            }
+
+            .order-cards .data-table tbody td:nth-child(5) {
+                grid-area: total;
+                display: flex !important;
+                align-items: center;
+                justify-content: space-between;
+                margin-top: 2px;
+                padding-top: 8px !important;
+                border-top: 1px dashed var(--border) !important;
+                font-size: 14.5px !important;
+            }
+
+            .order-cards .data-table tbody td:nth-child(5)::before {
+                content: "Total";
+                font-size: 10.5px;
+                font-weight: 700;
+                letter-spacing: .7px;
+                text-transform: uppercase;
+                color: var(--text-3);
+            }
+
+            .order-cards .data-table tbody td:nth-child(6) {
+                grid-area: actions;
+                padding-top: 2px !important;
+            }
+
+            .order-cards .data-table tbody td:nth-child(6) > div {
+                display: flex !important;
+                justify-content: stretch !important;
+                gap: 8px;
+                width: 100%;
+            }
+
+            .order-cards .data-table tbody td:nth-child(6) > div > a,
+            .order-cards .data-table tbody td:nth-child(6) > div > form {
+                flex: 1;
+                margin: 0 !important;
+                display: block !important;
+            }
+
+            .order-cards .data-table tbody td:nth-child(6) a.btn,
+            .order-cards .data-table tbody td:nth-child(6) button.btn {
+                width: 100%;
+                justify-content: center;
+                min-height: 40px;
+            }
+
+            .order-cards .data-table tbody tr:not(.order-row) {
+                display: block;
+                grid-column: 1 / -1;
+            }
         }
     </style>
     @stack('styles')

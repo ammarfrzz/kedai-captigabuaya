@@ -103,7 +103,7 @@
 </div>
 
 {{-- ── GRAFIK PENJUALAN ── --}}
-<div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:24px; box-shadow:var(--shadow-sm); margin-bottom:24px;">
+<div class="dash-chart-card" style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:24px; box-shadow:var(--shadow-sm); margin-bottom:24px;">
     <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; padding-bottom:18px; border-bottom:1px solid var(--border);">
         <div>
             <h3 style="font-size:16px; font-weight:700; color:var(--text-1);">Grafik Penjualan &amp; Pendapatan</h3>
@@ -119,7 +119,7 @@
 
     @if($totalOrdersCount > 0)
         {{-- ── SUMMARY HIGHLIGHTS (isi dari PHP langsung, bukan JS dummy) ── --}}
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:24px;">
+        <div class="dash-highlights" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:24px;">
             <div style="background:var(--bg); border-radius:var(--radius-md); padding:14px 16px; border:1px solid var(--border);">
                 <div style="font-size:12px; color:var(--text-3); font-weight:600; text-transform:uppercase;" id="stat-omset-title">Omset Minggu Ini</div>
                 <div style="font-size:20px; font-weight:800; color:var(--green-700); margin-top:4px;" id="stat-omset">
@@ -199,6 +199,47 @@
         background: var(--surface);
         color: var(--green-800);
         box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    }
+
+    /* ── Bento widget dashboard (mobile saja, desktop tidak berubah) ── */
+    @media (max-width: 900px) {
+        .stat-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px !important;
+        }
+
+        /* Omset jadi widget lebar, Jam Terpadat lebar, sisanya 2 kolom */
+        .stat-grid .stat-card:nth-child(1),
+        .stat-grid .stat-card:nth-child(4) { grid-column: 1 / -1; }
+
+        .stat-grid .stat-card:nth-child(1) {
+            background: linear-gradient(135deg, #ecfdf3 0%, #ffffff 72%);
+            border-color: #cfe9d9;
+        }
+
+        .stat-grid .stat-card:nth-child(1) .stat-value { font-size: 24px; }
+        .stat-grid .stat-card:nth-child(2),
+        .stat-grid .stat-card:nth-child(3) { padding: 14px !important; }
+        .stat-grid .stat-card:nth-child(2) .stat-icon,
+        .stat-grid .stat-card:nth-child(3) .stat-icon {
+            width: 36px !important;
+            height: 36px !important;
+        }
+
+        .dash-highlights {
+            grid-template-columns: 1fr 1fr !important;
+            gap: 10px !important;
+            margin-bottom: 16px !important;
+        }
+
+        .dash-highlights > div { padding: 12px !important; }
+        .dash-highlights > div > div:nth-child(2) { font-size: 17px !important; }
+
+        .dash-chart-card {
+            padding: 16px !important;
+            border-radius: var(--radius-md) !important;
+        }
     }
 </style>
 @endpush
