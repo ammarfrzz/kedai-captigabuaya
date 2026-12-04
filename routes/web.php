@@ -9,9 +9,11 @@ use App\Http\Controllers\Admin\MenuController as AdminMenuController;
 use App\Http\Controllers\Admin\PesananController as AdminPesananController;
 use App\Http\Controllers\Admin\AkunController as AdminAkunController;
 use App\Http\Controllers\Admin\BannerController as AdminBannerController;
+use App\Http\Controllers\Admin\TableController as AdminTableController;
 
 // Public Front-end Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/tables/status', [PaymentController::class, 'tableStatus'])->name('tables.status');
 Route::get('/pembayaran', [PaymentController::class, 'index'])->name('pembayaran');
 Route::post('/pembayaran/checkout', [PaymentController::class, 'checkout'])
     ->middleware('throttle:10,1') // Maks. 10 pesanan per menit per IP untuk mencegah spam
@@ -50,6 +52,14 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::patch('/pesanan/{id}/status', [AdminPesananController::class, 'updateStatus'])->name('pesanan.updateStatus');
     Route::patch('/pesanan/{id}/mark-paid', [AdminPesananController::class, 'markAsPaid'])->name('pesanan.markPaid');
     Route::delete('/pesanan/{id}', [AdminPesananController::class, 'destroy'])->name('pesanan.destroy');
+
+    // Kelola Meja (50 Meja)
+    Route::get('/tables', [AdminTableController::class, 'index'])->name('tables.index');
+    Route::get('/tables/status', [AdminTableController::class, 'status'])->name('tables.status');
+    Route::patch('/tables/{tableNumber}/toggle', [AdminTableController::class, 'toggle'])
+        ->whereNumber('tableNumber')
+        ->name('tables.toggle');
+    Route::post('/tables/reset', [AdminTableController::class, 'reset'])->name('tables.reset');
 
     // Kelola Banner & Gambar Landing Page
     Route::get('/banner', [AdminBannerController::class, 'index'])->name('banner.index');

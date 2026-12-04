@@ -1283,6 +1283,27 @@
     .order-review-btn--cancel {
         flex: 0 0 auto;
     }
+
+    /* ── PEMILIH MEJA ALA BIOSKOP (MOBILE 5x10) ─────── */
+    .table-picker-panel {
+        padding: 0.75rem 0.625rem;
+    }
+
+    .table-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .table-seat {
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 0.875rem;
+    }
+
+    .table-refresh-btn {
+        min-height: 44px;
+        padding: 0.5rem 0.85rem;
+    }
 }
 
 /* ═══════════════════════════════════════════════════════

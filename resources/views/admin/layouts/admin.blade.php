@@ -1608,6 +1608,13 @@
                 </ul>
             </li>
 
+            <!-- KELOLA MEJA -->
+            <li class="nav-item {{ request()->routeIs('admin.tables*') ? 'active' : '' }}">
+                <a href="{{ route('admin.tables.index') }}">
+                    <i class="fa-solid fa-chair"></i> Kelola Meja
+                </a>
+            </li>
+
             <!-- KELOLA GAMBAR -->
             <li class="nav-item {{ request()->routeIs('admin.banner*') ? 'active' : '' }}">
                 <a href="{{ route('admin.banner.index') }}">

@@ -87,20 +87,97 @@
                     </div>
 
                     <div class="payment-form-group" id="tableGroup">
-                        <label for="custTable" class="payment-label">Nomor Meja <span style="color: #BE1E2D;">*</span></label>
-                        <input
-                            type="text"
-                            id="custTable"
-                            class="payment-input"
-                            placeholder="Contoh: 8"
-                            inputmode="numeric"
-                            pattern="[0-9]*"
-                            maxlength="2"
-                            oninput="this.value = this.value.replace(/[^0-9]/g, ''); if(this.value.length > 0 && parseInt(this.value, 10) === 0) { this.value = ''; } if(parseInt(this.value, 10) > 50) { this.value = '50'; } if(this.value.length > 2) { this.value = this.value.slice(0, 2); }"
-                            required
-                        >
-                        <small style="display: block; margin-top: 6px; font-size: 0.78rem; color: #64748B;">
-                            *Lihat nomor meja yang tertera pada stiker meja fisik yang sedang Anda tempati.
+                        <input type="hidden" id="custTable" name="table_number" value="">
+
+                        <div class="table-picker-header">
+                            <span class="payment-label" id="tablePickerLabel">Pilih Meja <span style="color: #BE1E2D;">*</span></span>
+                            <div class="table-picker-meta">
+                                <span class="table-selected-pill" id="selectedTableBadge" aria-live="polite">
+                                    Belum memilih meja
+                                </span>
+                                <button type="button" class="table-refresh-btn" id="btnRefreshTables" aria-label="Perbarui status meja">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="23 4 23 10 17 10"></polyline>
+                                        <polyline points="1 20 1 14 7 14"></polyline>
+                                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                                    </svg>
+                                    <span>Perbarui</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-picker-panel" id="tablePickerPanel" role="region" aria-labelledby="tablePickerLabel">
+                            <div class="table-legend" aria-label="Legenda status meja">
+                                <span class="table-legend__item">
+                                    <span class="table-legend__swatch table-legend__swatch--available" aria-hidden="true"></span>
+                                    <span>Tersedia</span>
+                                </span>
+                                <span class="table-legend__item">
+                                    <span class="table-legend__swatch table-legend__swatch--occupied" aria-hidden="true">
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        </svg>
+                                    </span>
+                                    <span>Terisi</span>
+                                </span>
+                                <span class="table-legend__item">
+                                    <span class="table-legend__swatch table-legend__swatch--selected" aria-hidden="true">
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </span>
+                                    <span>Dipilih</span>
+                                </span>
+                            </div>
+
+                            {{-- Loading State (50 skeleton kotak) --}}
+                            <div class="table-grid" id="tableGridLoading" style="display: none;" aria-busy="true" aria-label="Memuat denah meja">
+                                @for ($i = 1; $i <= 50; $i++)
+                                    <div class="table-seat-skeleton" aria-hidden="true"></div>
+                                @endfor
+                            </div>
+
+                            {{-- Error State --}}
+                            <div class="table-state-box table-state-box--error" id="tableGridError" style="display: none;" role="alert">
+                                <p class="table-state-title">Gagal Memuat Denah Meja</p>
+                                <p class="table-state-desc" id="tableGridErrorMessage">Terjadi gangguan saat mengambil status ketersediaan meja terbaru.</p>
+                                <button type="button" class="table-retry-btn" id="btnRetryTables">Coba Lagi</button>
+                            </div>
+
+                            {{-- Empty State --}}
+                            <div class="table-state-box" id="tableGridEmpty" style="display: none;">
+                                <p class="table-state-title">Denah Meja Belum Tersedia</p>
+                                <p class="table-state-desc">Data 50 meja belum tersedia saat ini. Silakan hubungi kasir atau pilih tipe pesanan Bungkus (Takeaway).</p>
+                                <button type="button" class="table-retry-btn" id="btnEmptyRetryTables">Muat Ulang</button>
+                            </div>
+
+                            {{-- Grid 50 Meja --}}
+                            <div class="table-grid" id="tableGrid" role="group" aria-label="Daftar 50 meja Kedai Cap Tiga Buaya" style="{{ $tables->isEmpty() ? 'display: none;' : '' }}">
+                                @foreach ($tables as $tbl)
+                                    @php
+                                        $isAvailable = $tbl->status === 'available';
+                                        $formattedNo = str_pad((string) $tbl->table_number, 2, '0', STR_PAD_LEFT);
+                                    @endphp
+                                    <button
+                                        type="button"
+                                        class="table-seat {{ $isAvailable ? 'is-available' : 'is-occupied' }}"
+                                        data-table-number="{{ $tbl->table_number }}"
+                                        data-status="{{ $tbl->status }}"
+                                        aria-label="Meja {{ $tbl->table_number }}, {{ $isAvailable ? 'Tersedia' : 'Terisi' }}"
+                                        aria-pressed="false"
+                                        @if (!$isAvailable) disabled @endif
+                                    >
+                                        <span class="table-seat__num">{{ $formattedNo }}</span>
+                                        @if (!$isAvailable)
+                                            <span class="table-seat__status-tag" aria-hidden="true">Terisi</span>
+                                        @endif
+                                    </button>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <small style="display: block; margin-top: 8px; font-size: 0.78rem; color: #64748B;">
+                            Klik salah satu meja berwarna hijau yang tersedia pada denah di atas.
                         </small>
                     </div>
 
@@ -214,6 +291,7 @@
                         <polyline points="12 5 19 12 12 19"></polyline>
                     </svg>
                 </button>
+                <p class="table-submit-hint" id="tableSubmitHintMobile" style="display: none;">Pilih nomor meja terlebih dahulu untuk melanjutkan.</p>
             </div>
 
             {{-- ── RIGHT COLUMN: Ringkasan Pesanan & Tombol Checkout ── --}}
@@ -259,6 +337,7 @@
                             <polyline points="12 5 19 12 12 19"></polyline>
                         </svg>
                     </button>
+                    <p class="table-submit-hint" id="tableSubmitHintDesktop" style="display: none;">Pilih nomor meja terlebih dahulu untuk melanjutkan.</p>
                 </div>
             </aside>
 
@@ -398,7 +477,22 @@
             const custNameInput = document.getElementById('custName');
             const custTableInput = document.getElementById('custTable');
             const tableGroup = document.getElementById('tableGroup');
+            const tablePickerPanel = document.getElementById('tablePickerPanel');
+            const tableGrid = document.getElementById('tableGrid');
+            const tableGridLoading = document.getElementById('tableGridLoading');
+            const tableGridError = document.getElementById('tableGridError');
+            const tableGridErrorMessage = document.getElementById('tableGridErrorMessage');
+            const tableGridEmpty = document.getElementById('tableGridEmpty');
+            const selectedTableBadge = document.getElementById('selectedTableBadge');
+            const btnRefreshTables = document.getElementById('btnRefreshTables');
+            const btnRetryTables = document.getElementById('btnRetryTables');
+            const btnEmptyRetryTables = document.getElementById('btnEmptyRetryTables');
+            const tableSubmitHintDesktop = document.getElementById('tableSubmitHintDesktop');
+            const tableSubmitHintMobile = document.getElementById('tableSubmitHintMobile');
             const custNotesInput = document.getElementById('custNotes');
+
+            let tablesState = @json($tables->map(fn($t) => ['table_number' => (int) $t->table_number, 'status' => $t->status])->values());
+            let selectedTableNumber = null;
 
             // Modal elements
             const receiptModal = document.getElementById('receiptModal');
@@ -427,6 +521,160 @@
                 if (btnConfirmPaymentMobile) btnConfirmPaymentMobile.disabled = state;
             }
 
+            function updateSubmitButtonState() {
+                const hasItems = Object.keys(cart).length > 0;
+                const needsTable = orderType === 'dine-in' && !selectedTableNumber;
+                setPayDisabled(!hasItems || needsTable);
+
+                const showHint = hasItems && needsTable;
+                if (tableSubmitHintDesktop) tableSubmitHintDesktop.style.display = showHint ? 'block' : 'none';
+                if (tableSubmitHintMobile) tableSubmitHintMobile.style.display = showHint ? 'block' : 'none';
+            }
+
+            function padTableNo(num) {
+                return String(num).padStart(2, '0');
+            }
+
+            function updateSelectedBadge() {
+                if (!selectedTableBadge) return;
+                if (selectedTableNumber) {
+                    selectedTableBadge.classList.add('is-selected');
+                    selectedTableBadge.innerHTML = `
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <span>Meja ${padTableNo(selectedTableNumber)} dipilih</span>
+                    `;
+                } else {
+                    selectedTableBadge.classList.remove('is-selected');
+                    selectedTableBadge.textContent = 'Belum memilih meja';
+                }
+            }
+
+            function showTableViewState(stateName, errorMsg = '') {
+                if (tableGrid) tableGrid.style.display = stateName === 'ready' ? 'grid' : 'none';
+                if (tableGridLoading) tableGridLoading.style.display = stateName === 'loading' ? 'grid' : 'none';
+                if (tableGridError) tableGridError.style.display = stateName === 'error' ? 'block' : 'none';
+                if (tableGridEmpty) tableGridEmpty.style.display = stateName === 'empty' ? 'block' : 'none';
+                if (stateName === 'error' && tableGridErrorMessage && errorMsg) {
+                    tableGridErrorMessage.textContent = errorMsg;
+                }
+            }
+
+            function renderTableGrid(tables) {
+                tablesState = Array.isArray(tables) ? tables : [];
+                if (!tableGrid) return;
+
+                if (tablesState.length === 0) {
+                    selectedTableNumber = null;
+                    if (custTableInput) custTableInput.value = '';
+                    updateSelectedBadge();
+                    updateSubmitButtonState();
+                    showTableViewState('empty');
+                    return;
+                }
+
+                // Pastikan meja yang sebelumnya dipilih masih tersedia
+                if (selectedTableNumber !== null) {
+                    const currentTable = tablesState.find(t => Number(t.table_number) === selectedTableNumber);
+                    if (!currentTable || currentTable.status !== 'available') {
+                        selectedTableNumber = null;
+                        if (custTableInput) custTableInput.value = '';
+                    }
+                }
+
+                const fragment = document.createDocumentFragment();
+                tablesState.forEach(tbl => {
+                    const num = Number(tbl.table_number);
+                    const isAvailable = tbl.status === 'available';
+                    const isSelected = isAvailable && selectedTableNumber === num;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'table-seat ' + (isAvailable ? 'is-available' : 'is-occupied') + (isSelected ? ' is-selected' : '');
+                    btn.dataset.tableNumber = String(num);
+                    btn.dataset.status = tbl.status;
+                    btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+
+                    if (!isAvailable) {
+                        btn.disabled = true;
+                        btn.setAttribute('aria-label', `Meja ${num}, Terisi`);
+                    } else if (isSelected) {
+                        btn.setAttribute('aria-label', `Meja ${num}, Dipilih`);
+                    } else {
+                        btn.setAttribute('aria-label', `Meja ${num}, Tersedia`);
+                    }
+
+                    const numSpan = document.createElement('span');
+                    numSpan.className = 'table-seat__num';
+                    numSpan.textContent = padTableNo(num);
+                    btn.appendChild(numSpan);
+
+                    if (isSelected) {
+                        const badge = document.createElement('span');
+                        badge.className = 'table-seat__badge';
+                        badge.setAttribute('aria-hidden', 'true');
+                        badge.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+                        btn.appendChild(badge);
+                    } else if (!isAvailable) {
+                        const tag = document.createElement('span');
+                        tag.className = 'table-seat__status-tag';
+                        tag.setAttribute('aria-hidden', 'true');
+                        tag.textContent = 'Terisi';
+                        btn.appendChild(tag);
+                    }
+
+                    btn.addEventListener('click', () => {
+                        if (!isAvailable) return;
+                        selectedTableNumber = (selectedTableNumber === num) ? null : num;
+                        if (custTableInput) custTableInput.value = selectedTableNumber ? String(selectedTableNumber) : '';
+                        if (tablePickerPanel) tablePickerPanel.classList.remove('has-error');
+                        renderTableGrid(tablesState);
+                        updateSelectedBadge();
+                        updateSubmitButtonState();
+                    });
+
+                    fragment.appendChild(btn);
+                });
+
+                tableGrid.innerHTML = '';
+                tableGrid.appendChild(fragment);
+                showTableViewState('ready');
+                updateSelectedBadge();
+                updateSubmitButtonState();
+            }
+
+            async function fetchTablesStatus() {
+                if (btnRefreshTables) btnRefreshTables.disabled = true;
+                showTableViewState('loading');
+
+                try {
+                    const res = await fetch("{{ route('tables.status') }}", {
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    if (!res.ok) {
+                        throw new Error(`Gagal memuat data meja (HTTP ${res.status}).`);
+                    }
+                    const data = await res.json();
+                    if (!data.success || !Array.isArray(data.tables)) {
+                        throw new Error(data.message || 'Format data meja tidak valid.');
+                    }
+                    renderTableGrid(data.tables);
+                } catch (err) {
+                    console.error('Table status error:', err);
+                    showTableViewState('error', err.message || 'Gagal mengambil status meja. Periksa koneksi Anda lalu coba lagi.');
+                } finally {
+                    if (btnRefreshTables) btnRefreshTables.disabled = false;
+                }
+            }
+
+            if (btnRefreshTables) btnRefreshTables.addEventListener('click', fetchTablesStatus);
+            if (btnRetryTables) btnRetryTables.addEventListener('click', fetchTablesStatus);
+            if (btnEmptyRetryTables) btnEmptyRetryTables.addEventListener('click', fetchTablesStatus);
+
+            // Bind initial server-rendered table state
+            renderTableGrid(tablesState);
+
             // 1. Render items pesanan
             function renderItems() {
                 const keys = Object.keys(cart);
@@ -438,11 +686,11 @@
                         </div>
                     `;
                     syncTotals('Rp 0');
-                    setPayDisabled(true);
+                    updateSubmitButtonState();
                     return;
                 }
 
-                setPayDisabled(false);
+                updateSubmitButtonState();
                 let html = '';
                 let subtotal = 0;
 
@@ -486,6 +734,7 @@
                     } else {
                         tableGroup.style.display = 'block';
                     }
+                    updateSubmitButtonState();
                 });
             });
 
@@ -571,6 +820,15 @@
                     }
 
                     if (!res.ok || !data.success) {
+                        if (res.status === 422 && data.table_conflict) {
+                            selectedTableNumber = null;
+                            if (custTableInput) custTableInput.value = '';
+                            if (Array.isArray(data.tables)) {
+                                renderTableGrid(data.tables);
+                            } else {
+                                fetchTablesStatus();
+                            }
+                        }
                         const errorMsg = data.message || (data.errors ? Object.values(data.errors).flat().join('\n') : 'Terjadi kesalahan saat memproses pesanan.');
                         throw new Error(errorMsg);
                     }
@@ -651,40 +909,44 @@
 
                 if (orderType === 'dine-in') {
                     const tableNo = custTableInput.value.trim();
-                    if (!tableNo) {
-                        custTableInput.focus();
-                        custTableInput.style.borderColor = '#BE1E2D';
+                    const tableNumVal = parseInt(tableNo, 10);
+                    if (!tableNo || isNaN(tableNumVal) || tableNumVal < 1 || tableNumVal > 50) {
+                        if (tablePickerPanel) {
+                            tablePickerPanel.classList.add('has-error');
+                            tablePickerPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                        const firstAvailableBtn = tableGrid ? tableGrid.querySelector('.table-seat.is-available') : null;
+                        if (firstAvailableBtn) firstAvailableBtn.focus();
+
                         if (window.showCustomAlert) {
                             window.showCustomAlert({
-                                title: 'Nomor Meja Belum Diisi',
-                                message: 'Silakan masukkan nomor meja Anda agar hidangan lezat dapat kami antarkan dengan tepat.',
+                                title: 'Meja Belum Dipilih',
+                                message: 'Silakan pilih salah satu meja yang tersedia pada denah terlebih dahulu.',
                                 type: 'warning'
                             });
                         } else {
-                            alert('Silakan masukkan nomor meja terlebih dahulu!');
+                            alert('Silakan pilih nomor meja terlebih dahulu!');
                         }
                         setTimeout(() => {
-                            custTableInput.style.borderColor = '';
+                            if (tablePickerPanel) tablePickerPanel.classList.remove('has-error');
                         }, 2000);
                         return;
                     }
 
-                    const tableNumVal = parseInt(tableNo, 10);
-                    if (isNaN(tableNumVal) || tableNumVal < 1 || tableNumVal > 50) {
-                        custTableInput.focus();
-                        custTableInput.style.borderColor = '#BE1E2D';
+                    const selectedTableObj = tablesState.find(t => Number(t.table_number) === tableNumVal);
+                    if (!selectedTableObj || selectedTableObj.status !== 'available') {
+                        selectedTableNumber = null;
+                        custTableInput.value = '';
+                        renderTableGrid(tablesState);
                         if (window.showCustomAlert) {
                             window.showCustomAlert({
-                                title: 'Nomor Meja Tidak Valid',
-                                message: 'Nomor meja yang tersedia adalah meja nomor 1 sampai 50.',
+                                title: 'Meja Sudah Terisi',
+                                message: `Meja nomor ${tableNumVal} sudah terisi. Silakan pilih meja lain yang masih tersedia.`,
                                 type: 'warning'
                             });
                         } else {
-                            alert('Nomor meja hanya tersedia antara 1 sampai 50!');
+                            alert(`Meja nomor ${tableNumVal} sudah terisi.`);
                         }
-                        setTimeout(() => {
-                            custTableInput.style.borderColor = '';
-                        }, 2000);
                         return;
                     }
                 }
@@ -730,7 +992,7 @@
                     return;
                 }
 
-                const tableNo = custTableInput.value.trim();
+                const tableNo = orderType === 'dine-in' ? parseInt(custTableInput.value.trim(), 10) : null;
                 const notes = custNotesInput.value.trim();
                 const typeText = orderType === 'dine-in' ? `Makan Sini (Meja ${tableNo})` : 'Bawa Pulang (Takeaway)';
 

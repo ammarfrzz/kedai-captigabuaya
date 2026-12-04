@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\CafeTable;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -18,7 +19,24 @@ class PaymentController extends Controller
     public function index()
     {
         $menus = Menu::where('is_available', true)->get();
-        return view('payment.index', compact('menus'));
+        $tables = CafeTable::orderBy('table_number')->get(['table_number', 'status']);
+        return view('payment.index', compact('menus', 'tables'));
+    }
+
+    /**
+     * Endpoint JSON untuk mengambil status terbaru 50 meja.
+     */
+    public function tableStatus()
+    {
+        $tables = CafeTable::orderBy('table_number')->get(['table_number', 'status']);
+
+        return response()->json([
+            'success' => true,
+            'tables' => $tables,
+            'available_count' => $tables->where('status', CafeTable::STATUS_AVAILABLE)->count(),
+            'occupied_count' => $tables->where('status', CafeTable::STATUS_OCCUPIED)->count(),
+            'total' => $tables->count(),
+        ]);
     }
 
     /**
@@ -26,11 +44,13 @@ class PaymentController extends Controller
      */
     public function checkout(Request $request)
     {
+        $isDineInRequest = str_contains((string) $request->input('order_type', ''), 'dine');
+
         $validated = $request->validate([
             'customer_name'  => ['required', 'string', 'max:50'],
             'order_type'     => ['required', 'in:dine_in,take_away,dine-in,take-away,takeaway'],
             'table_number'   => [
-                'nullable',
+                $isDineInRequest ? 'required' : 'nullable',
                 'integer',
                 'between:1,50',
             ],
@@ -43,6 +63,7 @@ class PaymentController extends Controller
             'items.*.qty'    => ['required', 'integer', 'min:1'],
         ], [
             'customer_name.max' => 'Nama pelanggan maksimal 50 karakter.',
+            'table_number.required' => 'Silakan pilih nomor meja terlebih dahulu.',
             'table_number.between' => 'Nomor meja hanya tersedia antara 1 sampai 50.',
             'table_number.integer' => 'Nomor meja harus berupa angka.',
             'notes.max' => 'Catatan pesanan maksimal 200 karakter.',
@@ -55,6 +76,35 @@ class PaymentController extends Controller
         $dbMenus = Menu::whereIn('id', $itemIds)->get()->keyBy('id');
 
         return DB::transaction(function () use ($validated, $orderType, $dbMenus) {
+            $selectedTableNumber = null;
+
+            if ($orderType === 'dine_in') {
+                $requestedTableNumber = (int) $validated['table_number'];
+                $table = CafeTable::where('table_number', $requestedTableNumber)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$table || !$table->isAvailable()) {
+                    $freshTables = CafeTable::orderBy('table_number')->get(['table_number', 'status']);
+                    $message = !$table
+                        ? "Meja nomor {$requestedTableNumber} tidak ditemukan. Silakan pilih meja yang tersedia."
+                        : "Meja nomor {$requestedTableNumber} baru saja terisi. Silakan pilih meja lain yang masih tersedia.";
+
+                    return response()->json([
+                        'success' => false,
+                        'table_conflict' => true,
+                        'message' => $message,
+                        'errors' => [
+                            'table_number' => [$message],
+                        ],
+                        'tables' => $freshTables,
+                    ], 422);
+                }
+
+                $table->update(['status' => CafeTable::STATUS_OCCUPIED]);
+                $selectedTableNumber = (string) $table->table_number;
+            }
+
             // Hitung total dan subtotal menggunakan harga resmi dari database jika tersedia
             $subtotal = 0;
             $verifiedItems = [];
@@ -91,7 +141,7 @@ class PaymentController extends Controller
                 'order_number'   => $orderNumber,
                 'order_type'     => $orderType,
                 'customer_name'  => $validated['customer_name'],
-                'table_number'   => $orderType === 'dine_in' ? ($validated['table_number'] ?? '-') : null,
+                'table_number'   => $selectedTableNumber,
                 'subtotal'       => $subtotal,
                 'tax'            => 0,
                 'total'          => $total,
@@ -380,7 +430,24 @@ class PaymentController extends Controller
             $isQris = str_contains(strtolower($order->payment_method ?? ''), 'qris');
             // Hapus dari database jika metode QRIS dan belum dibayar (unpaid)
             if ($isQris && $order->payment_status === 'unpaid') {
+                $tableNumber = ($order->order_type === 'dine_in' && is_numeric($order->table_number))
+                    ? (int) $order->table_number
+                    : null;
+
                 $order->delete();
+
+                if ($tableNumber !== null) {
+                    $stillInUse = Order::where('order_type', 'dine_in')
+                        ->where('table_number', (string) $tableNumber)
+                        ->where('order_status', '!=', 'cancelled')
+                        ->exists();
+
+                    if (!$stillInUse) {
+                        CafeTable::where('table_number', $tableNumber)
+                            ->update(['status' => CafeTable::STATUS_AVAILABLE]);
+                    }
+                }
+
                 return response()->json([
                     'success' => true,
                     'deleted' => true,
