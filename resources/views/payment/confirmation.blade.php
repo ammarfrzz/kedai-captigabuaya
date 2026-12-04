@@ -145,10 +145,29 @@
                         <span>TOTAL TAGIHAN</span>
                         <span id="rcptTotal" style="color: #234E2F; font-size: 1.35rem;">Rp 0</span>
                     </div>
+
+                    <div class="receipt-print-footer">
+                        <p>Terima kasih telah berkunjung ke <strong>Kedai Cap Tiga Buaya</strong>!</p>
+                        <p>Simpan nota ini sebagai bukti transaksi yang sah.</p>
+                    </div>
                 </div>
 
                 <div class="confirm-actions" style="margin-top: 2rem;">
-                    <a href="{{ url('/') }}" class="confirm-btn-home" id="btnConfirmHome" style="display: none;">
+                    <button type="button" class="confirm-btn-print" id="btnPrintReceipt" style="display: none;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                            <rect x="6" y="14" width="12" height="8"></rect>
+                        </svg>
+                        <span>Cetak Nota Transaksi</span>
+                    </button>
+
+                    <label id="receiptConfirmWrap" for="chkReceiptDownloaded" style="display: none; align-items: flex-start; gap: 10px; padding: 4px 2px; cursor: pointer; font-size: 0.85rem; color: #334155; line-height: 1.4; user-select: none;">
+                        <input type="checkbox" id="chkReceiptDownloaded" style="margin-top: 2px; width: 17px; height: 17px; accent-color: #234E2F; cursor: pointer; flex-shrink: 0;">
+                        <span>Saya sudah mencetak / mengunduh nota transaksi ini sebagai bukti pesanan.</span>
+                    </label>
+
+                    <a href="{{ url('/') }}" class="confirm-btn-home is-disabled" id="btnConfirmHome" aria-disabled="true" style="display: none;">
                         <span>Pesan Menu Lain / Selesai</span>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="9 18 15 12 9 6"></polyline>
@@ -260,12 +279,45 @@
             const midtransArea = document.getElementById('midtransActionArea');
             const statusBadge = document.getElementById('paymentStatusBadge');
             const btnConfirmHome = document.getElementById('btnConfirmHome');
+            const btnPrintReceipt = document.getElementById('btnPrintReceipt');
+            const receiptConfirmWrap = document.getElementById('receiptConfirmWrap');
+            const chkReceiptDownloaded = document.getElementById('chkReceiptDownloaded');
+
+            const printStorageKey = 'ctb_receipt_printed_' + order.id;
+            let hasPrintedReceipt = sessionStorage.getItem(printStorageKey) === '1';
+
+            const syncFinishButtonState = () => {
+                if (!btnConfirmHome) return;
+                const isChecked = chkReceiptDownloaded && chkReceiptDownloaded.checked;
+                if (isChecked) {
+                    btnConfirmHome.classList.remove('is-disabled');
+                    btnConfirmHome.setAttribute('aria-disabled', 'false');
+                } else {
+                    btnConfirmHome.classList.add('is-disabled');
+                    btnConfirmHome.setAttribute('aria-disabled', 'true');
+                }
+            };
+
+            if (chkReceiptDownloaded) {
+                chkReceiptDownloaded.addEventListener('change', syncFinishButtonState);
+            }
+            syncFinishButtonState();
+
+            if (btnPrintReceipt) {
+                btnPrintReceipt.addEventListener('click', () => {
+                    hasPrintedReceipt = true;
+                    sessionStorage.setItem(printStorageKey, '1');
+                    window.print();
+                });
+            }
 
             if (isOnline) {
                 if (btnCancelPage) btnCancelPage.style.display = 'block';
                 if (cashBanner) cashBanner.style.display = 'none';
                 if (midtransArea) midtransArea.style.display = 'block';
                 if (btnConfirmHome) btnConfirmHome.style.display = 'none';
+                if (btnPrintReceipt) btnPrintReceipt.style.display = 'none';
+                if (receiptConfirmWrap) receiptConfirmWrap.style.display = 'none';
 
                 confirmHeroTitle.textContent = 'Menunggu Pembayaran';
                 confirmHeroSubtitle.textContent = 'Silakan selesaikan pembayaran melalui jendela Midtrans. Status pesanan akan otomatis terverifikasi.';
@@ -409,6 +461,8 @@
 
                                 if (midtransArea) midtransArea.style.display = 'none';
                                 if (btnCancelPage) btnCancelPage.style.display = 'none';
+                                if (btnPrintReceipt) btnPrintReceipt.style.display = 'flex';
+                                if (receiptConfirmWrap) receiptConfirmWrap.style.display = 'flex';
                                 if (btnConfirmHome) btnConfirmHome.style.display = 'flex';
                                 localStorage.removeItem('ctb_pending_payment');
                             }
@@ -423,6 +477,8 @@
                 if (cashBanner) cashBanner.style.display = 'block';
                 if (midtransArea) midtransArea.style.display = 'none';
                 if (btnCancelPage) btnCancelPage.style.display = 'none';
+                if (btnPrintReceipt) btnPrintReceipt.style.display = 'flex';
+                if (receiptConfirmWrap) receiptConfirmWrap.style.display = 'flex';
                 if (btnConfirmHome) btnConfirmHome.style.display = 'flex';
 
                 confirmHeroTitle.textContent = 'Pesanan Berhasil Dicatat';
@@ -446,13 +502,47 @@
                 if (cashTransEl) cashTransEl.textContent = order.id;
             }
 
-            // Saat customer menekan "Pesan Menu Lain / Selesai", hapus status pending payment
+            // Validasi sebelum customer meninggalkan halaman konfirmasi pembayaran
+            const validateReceiptBeforeLeave = (e) => {
+                const isChecked = chkReceiptDownloaded && chkReceiptDownloaded.checked;
+
+                if (!hasPrintedReceipt || !isChecked) {
+                    e.preventDefault();
+
+                    let msg = 'Anda harus mencetak atau mengunduh nota transaksi terlebih dahulu sebelum meninggalkan halaman konfirmasi pembayaran.';
+                    if (!hasPrintedReceipt && !isChecked) {
+                        msg = 'Anda harus mencetak/mengunduh nota transaksi terlebih dahulu dan mencentang kotak konfirmasi di bawah tombol cetak sebelum meninggalkan halaman ini.';
+                    } else if (!hasPrintedReceipt) {
+                        msg = 'Anda harus mencetak atau mengunduh nota transaksi terlebih dahulu dengan menekan tombol "Cetak Nota Transaksi" sebelum meninggalkan halaman ini.';
+                    } else if (!isChecked) {
+                        msg = 'Silakan centang kotak konfirmasi di bawah tombol "Cetak Nota Transaksi" terlebih dahulu sebelum meninggalkan halaman ini.';
+                    }
+
+                    window.showCustomAlert({
+                        title: 'Cetak Nota Terlebih Dahulu',
+                        message: msg,
+                        type: 'warning',
+                        btnText: 'Mengerti',
+                        onClose: () => {
+                            const targetEl = !hasPrintedReceipt ? btnPrintReceipt : receiptConfirmWrap;
+                            if (targetEl) {
+                                targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }
+                        }
+                    });
+                    return false;
+                }
+
+                localStorage.removeItem('ctb_pending_payment');
+                sessionStorage.removeItem('ctb_current_order');
+                sessionStorage.removeItem(printStorageKey);
+                return true;
+            };
+
+            // Saat customer menekan "Pesan Menu Lain / Selesai"
             const btnHome = document.querySelector('.confirm-btn-home');
             if (btnHome) {
-                btnHome.addEventListener('click', () => {
-                    localStorage.removeItem('ctb_pending_payment');
-                    sessionStorage.removeItem('ctb_current_order');
-                });
+                btnHome.addEventListener('click', validateReceiptBeforeLeave);
             }
 
             // Fungsi batalkan pesanan ke backend & redirect ke halaman utama
@@ -478,6 +568,7 @@
                         }).finally(() => {
                             localStorage.removeItem('ctb_pending_payment');
                             sessionStorage.removeItem('ctb_current_order');
+                            sessionStorage.removeItem(printStorageKey);
                             window.location.href = "{{ url('/') }}";
                         });
                     }
@@ -498,9 +589,8 @@
                         e.preventDefault();
                         handleCancelOrder();
                     } else {
-                        // Jika sudah Lunas atau metode Tunai di Kasir, langsung izinkan kembali ke beranda tanpa popup
-                        localStorage.removeItem('ctb_pending_payment');
-                        sessionStorage.removeItem('ctb_current_order');
+                        // Jika sudah Lunas atau metode Tunai di Kasir, wajib cetak & checklist nota terlebih dahulu
+                        validateReceiptBeforeLeave(e);
                     }
                 });
             }

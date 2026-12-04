@@ -936,6 +936,16 @@ body.payment-page,
     box-shadow: 0 6px 18px rgba(35, 78, 47, 0.4);
 }
 
+.confirm-btn-home.is-disabled,
+.confirm-btn-home.is-disabled:hover {
+    background: #CBD5E1;
+    color: #64748B;
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
 .payment-method-text-wrap {
     display: flex;
     flex-direction: column;
@@ -1223,5 +1233,64 @@ body.payment-page,
 
     .confirm-receipt-card {
         position: static;
+    }
+}
+
+.receipt-print-footer {
+    display: none;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1.5px dashed #CBD5E1;
+    text-align: center;
+    font-size: 0.78rem;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.receipt-print-footer p {
+    margin: 0;
+}
+
+@media print {
+    @page {
+        margin: 12mm;
+    }
+
+    body.confirmation-page {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .payment-header,
+    .confirm-hero-card,
+    .confirm-actions,
+    #midtransActionArea,
+    #cashBanner,
+    #ctbAlertModal,
+    .ctb-modal-overlay {
+        display: none !important;
+    }
+
+    .confirmation-main,
+    .confirmation-container {
+        padding: 0 !important;
+        margin: 0 auto !important;
+        max-width: 440px !important;
+        width: 100% !important;
+    }
+
+    .confirm-receipt-card {
+        box-shadow: none !important;
+        border: 1.5px solid #E2E8F0 !important;
+        border-radius: 12px !important;
+        padding: 1.5rem !important;
+        margin: 0 auto !important;
+        background: #FFFFFF !important;
+    }
+
+    .receipt-print-footer {
+        display: block !important;
     }
 }
