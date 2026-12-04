@@ -120,7 +120,6 @@
         <div class="chart-controls-wrap">
             <div class="chart-tabs-bar" role="group" aria-label="Pilih periode grafik penjualan">
                 <button type="button" class="chart-tab" data-period="hari" aria-pressed="false" aria-label="Tampilkan grafik Harian per jam">Harian</button>
-                <button type="button" class="chart-tab" data-period="5hari" aria-pressed="false" aria-label="Tampilkan grafik 5 Hari terakhir">5 Hari</button>
                 <button type="button" class="chart-tab active" data-period="minggu" aria-pressed="true" aria-label="Tampilkan grafik Minggu Ini">Minggu Ini</button>
                 <button type="button" class="chart-tab" data-period="bulan" aria-pressed="false" aria-label="Tampilkan grafik Bulan Ini">Bulan Ini</button>
                 <button type="button" class="chart-tab" data-period="tahun" aria-pressed="false" aria-label="Tampilkan grafik 1 Tahun terakhir">1 Tahun</button>
@@ -900,7 +899,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dailyHumanEl.textContent = isDaily ? (activeChartData.periodLabel || activeDate) : '';
         }
 
-        const canDrillDown = ['5hari', 'minggu', 'bulan'].includes(activePeriod);
+        const canDrillDown = ['minggu', 'bulan'].includes(activePeriod);
         if (drilldownHintEl) {
             drilldownHintEl.style.display = canDrillDown ? 'inline' : 'none';
         }

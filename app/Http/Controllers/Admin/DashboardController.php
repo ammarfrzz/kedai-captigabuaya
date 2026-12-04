@@ -43,7 +43,7 @@ class DashboardController extends Controller
     public function chartData(Request $request)
     {
         $validated = $request->validate([
-            'period' => ['nullable', 'in:hari,5hari,minggu,bulan,tahun,maks'],
+            'period' => ['nullable', 'in:hari,minggu,bulan,tahun,maks'],
             'date'   => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
         ], [
             'period.in' => 'Periode grafik tidak valid.',
@@ -67,14 +67,6 @@ class DashboardController extends Controller
 
         return match ($period) {
             'hari'  => $this->buildHourlyChart($selectedDate),
-            '5hari' => $this->buildDailyChart(
-                '5hari',
-                $today->copy()->subDays(4)->startOfDay(),
-                $today->copy()->endOfDay(),
-                'Omset 5 Hari Terakhir',
-                'Per hari (5 hari terakhir)',
-                '5 hari terakhir'
-            ),
             'bulan' => $this->buildDailyChart(
                 'bulan',
                 $today->copy()->startOfMonth(),
@@ -224,8 +216,6 @@ class DashboardController extends Controller
             $dt = Carbon::parse($day)->locale('id');
             if ($period === 'bulan') {
                 $labels[] = $dt->format('d');
-            } elseif ($period === '5hari') {
-                $labels[] = $dt->translatedFormat('D, d/m');
             } else {
                 $labels[] = $dt->dayName;
             }
