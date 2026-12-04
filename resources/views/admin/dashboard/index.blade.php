@@ -227,9 +227,9 @@
                 </span>
             </div>
 
-            <button type="button" class="chart-csv-btn" id="btnDownloadCsv" aria-label="Unduh data grafik periode aktif sebagai CSV">
-                <i class="fa-solid fa-file-csv" aria-hidden="true"></i>
-                <span>Unduh CSV</span>
+            <button type="button" class="chart-csv-btn" id="btnDownloadCsv" aria-label="Unduh laporan data grafik periode aktif">
+                <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
+                <span>Unduh Laporan</span>
             </button>
         </div>
 
@@ -1028,26 +1028,227 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (btnCsv) {
+        const escapeXml = (str) => String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&apos;');
+
+        const crc32Table = (() => {
+            const table = new Uint32Array(256);
+            for (let i = 0; i < 256; i++) {
+                let c = i;
+                for (let k = 0; k < 8; k++) {
+                    c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+                }
+                table[i] = c >>> 0;
+            }
+            return table;
+        })();
+
+        const crc32 = (bytes) => {
+            let crc = 0xFFFFFFFF;
+            for (let i = 0; i < bytes.length; i++) {
+                crc = crc32Table[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+            }
+            return (crc ^ 0xFFFFFFFF) >>> 0;
+        };
+
+        const buildZipStore = (files) => {
+            const encoder = new TextEncoder();
+            const localParts = [];
+            const centralParts = [];
+            let offset = 0;
+
+            files.forEach((f) => {
+                const nameBytes = encoder.encode(f.name);
+                const dataBytes = encoder.encode(f.content);
+                const crc = crc32(dataBytes);
+                const size = dataBytes.length;
+
+                const localHeader = new Uint8Array(30 + nameBytes.length);
+                const lv = new DataView(localHeader.buffer);
+                lv.setUint32(0, 0x04034B50, true);
+                lv.setUint16(4, 20, true);
+                lv.setUint16(6, 0x0800, true);
+                lv.setUint16(8, 0, true);
+                lv.setUint16(10, 0, true);
+                lv.setUint16(12, 0, true);
+                lv.setUint32(14, crc, true);
+                lv.setUint32(18, size, true);
+                lv.setUint32(22, size, true);
+                lv.setUint16(26, nameBytes.length, true);
+                lv.setUint16(28, 0, true);
+                localHeader.set(nameBytes, 30);
+
+                localParts.push(localHeader, dataBytes);
+
+                const centralHeader = new Uint8Array(46 + nameBytes.length);
+                const cv = new DataView(centralHeader.buffer);
+                cv.setUint32(0, 0x02014B50, true);
+                cv.setUint16(4, 20, true);
+                cv.setUint16(6, 20, true);
+                cv.setUint16(8, 0x0800, true);
+                cv.setUint16(10, 0, true);
+                cv.setUint16(12, 0, true);
+                cv.setUint16(14, 0, true);
+                cv.setUint32(16, crc, true);
+                cv.setUint32(20, size, true);
+                cv.setUint32(24, size, true);
+                cv.setUint16(28, nameBytes.length, true);
+                cv.setUint16(30, 0, true);
+                cv.setUint16(32, 0, true);
+                cv.setUint16(34, 0, true);
+                cv.setUint16(36, 0, true);
+                cv.setUint32(38, 0, true);
+                cv.setUint32(42, offset, true);
+                centralHeader.set(nameBytes, 46);
+
+                centralParts.push(centralHeader);
+                offset += localHeader.length + dataBytes.length;
+            });
+
+            const centralSize = centralParts.reduce((sum, p) => sum + p.length, 0);
+            const eocd = new Uint8Array(22);
+            const ev = new DataView(eocd.buffer);
+            ev.setUint32(0, 0x06054B50, true);
+            ev.setUint16(4, 0, true);
+            ev.setUint16(6, 0, true);
+            ev.setUint16(8, files.length, true);
+            ev.setUint16(10, files.length, true);
+            ev.setUint32(12, centralSize, true);
+            ev.setUint32(16, offset, true);
+            ev.setUint16(20, 0, true);
+
+            return new Blob([...localParts, ...centralParts, eocd], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            });
+        };
+
         btnCsv.addEventListener('click', () => {
-            const rows = [['Waktu/Tanggal', 'Jumlah Pesanan Lunas', 'Omset Lunas (Rp)']];
             const fullLabels = activeChartData.fullLabels || activeChartData.labels || [];
             const jumlahArr = activeChartData.jumlah || [];
             const omsetArr = activeChartData.omset || [];
+            const periodTitle = activeChartData.periodLabel || activePeriod;
+
+            let totalQty = 0;
+            let totalAmt = 0;
+            let dataRowsXml = '';
+            let rowIdx = 5;
 
             for (let i = 0; i < fullLabels.length; i++) {
-                const label = String(fullLabels[i] || '').replace(/"/g, '""');
+                const label = escapeXml(fullLabels[i] || '');
                 const qty = Number(jumlahArr[i] || 0);
                 const amt = Number(omsetArr[i] || 0);
-                rows.push([`"${label}"`, qty, amt]);
+                totalQty += qty;
+                totalAmt += amt;
+
+                dataRowsXml += `<row r="${rowIdx}" ht="20" customHeight="1">`
+                    + `<c r="A${rowIdx}" t="inlineStr" s="4"><is><t>${label}</t></is></c>`
+                    + `<c r="B${rowIdx}" s="5"><v>${qty}</v></c>`
+                    + `<c r="C${rowIdx}" s="5"><v>${amt}</v></c>`
+                    + `</row>`;
+                rowIdx++;
             }
 
-            const csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\r\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const totalRowXml = `<row r="${rowIdx}" ht="22" customHeight="1">`
+                + `<c r="A${rowIdx}" t="inlineStr" s="6"><is><t>TOTAL</t></is></c>`
+                + `<c r="B${rowIdx}" s="7"><v>${totalQty}</v></c>`
+                + `<c r="C${rowIdx}" s="7"><v>${totalAmt}</v></c>`
+                + `</row>`;
+
+            const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+                + `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`
+                + `<cols>`
+                + `<col min="1" max="1" width="38" customWidth="1"/>`
+                + `<col min="2" max="2" width="24" customWidth="1"/>`
+                + `<col min="3" max="3" width="24" customWidth="1"/>`
+                + `</cols>`
+                + `<sheetData>`
+                + `<row r="1" ht="24" customHeight="1"><c r="A1" t="inlineStr" s="1"><is><t>Laporan Penjualan &amp; Pendapatan - Kedai Cap Tiga Buaya</t></is></c></row>`
+                + `<row r="2" ht="18" customHeight="1"><c r="A2" t="inlineStr" s="2"><is><t>Periode: ${escapeXml(periodTitle)}</t></is></c></row>`
+                + `<row r="4" ht="24" customHeight="1">`
+                + `<c r="A4" t="inlineStr" s="3"><is><t>Waktu / Tanggal</t></is></c>`
+                + `<c r="B4" t="inlineStr" s="3"><is><t>Jumlah Pesanan Lunas</t></is></c>`
+                + `<c r="C4" t="inlineStr" s="3"><is><t>Omset Lunas (Rp)</t></is></c>`
+                + `</row>`
+                + dataRowsXml
+                + totalRowXml
+                + `</sheetData>`
+                + `</worksheet>`;
+
+            const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+                + `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`
+                + `<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts>`
+                + `<fonts count="4">`
+                + `<font><sz val="11"/><name val="Calibri"/></font>`
+                + `<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>`
+                + `<font><b/><sz val="11"/><color rgb="FF1D3B23"/><name val="Calibri"/></font>`
+                + `<font><b/><sz val="13"/><color rgb="FF1D3B23"/><name val="Calibri"/></font>`
+                + `</fonts>`
+                + `<fills count="4">`
+                + `<fill><patternFill patternType="none"/></fill>`
+                + `<fill><patternFill patternType="gray125"/></fill>`
+                + `<fill><patternFill patternType="solid"><fgColor rgb="FF1D3B23"/></patternFill></fill>`
+                + `<fill><patternFill patternType="solid"><fgColor rgb="FFECFDF5"/></patternFill></fill>`
+                + `</fills>`
+                + `<borders count="2">`
+                + `<border><left/><right/><top/><bottom/><diagonal/></border>`
+                + `<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border>`
+                + `</borders>`
+                + `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>`
+                + `<cellXfs count="8">`
+                + `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>`
+                + `<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>`
+                + `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf>`
+                + `<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>`
+                + `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>`
+                + `<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>`
+                + `<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>`
+                + `<xf numFmtId="164" fontId="2" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>`
+                + `</cellXfs>`
+                + `</styleSheet>`;
+
+            const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+                + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">`
+                + `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>`
+                + `<Default Extension="xml" ContentType="application/xml"/>`
+                + `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>`
+                + `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`
+                + `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`
+                + `</Types>`;
+
+            const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+                + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+                + `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>`
+                + `</Relationships>`;
+
+            const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+                + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">`
+                + `<sheets><sheet name="Laporan Penjualan" sheetId="1" r:id="rId1"/></sheets>`
+                + `</workbook>`;
+
+            const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+                + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+                + `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>`
+                + `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`
+                + `</Relationships>`;
+
+            const blob = buildZipStore([
+                { name: '[Content_Types].xml', content: contentTypesXml },
+                { name: '_rels/.rels', content: relsXml },
+                { name: 'xl/workbook.xml', content: workbookXml },
+                { name: 'xl/_rels/workbook.xml.rels', content: workbookRelsXml },
+                { name: 'xl/styles.xml', content: stylesXml },
+                { name: 'xl/worksheets/sheet1.xml', content: sheetXml },
+            ]);
+
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             const suffix = activePeriod === 'hari' ? `${activePeriod}_${activeDate}` : activePeriod;
             a.href = url;
-            a.download = `laporan_penjualan_${suffix}.csv`;
+            a.download = `laporan_penjualan_${suffix}.xlsx`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
