@@ -11,12 +11,12 @@
     </div>
     <div class="page-header-right">
         <a href="{{ route('home') }}" target="_blank" class="btn btn-primary btn-sm">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> Kunjungi Toko
+            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Kunjungi Toko
         </a>
     </div>
 </div>
 
-{{-- ── STAT CARDS ── --}}
+{{-- STAT CARDS UTAMA --}}
 <div class="stat-grid" style="margin-bottom:24px;">
     {{-- Total Omset --}}
     <div class="stat-card">
@@ -26,12 +26,12 @@
                 <div class="stat-value" style="color:var(--green-700);">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</div>
                 <div class="stat-note">Semua pesanan lunas</div>
             @else
-                <div class="stat-value" style="color:var(--text-3); font-size:18px;">–</div>
+                <div class="stat-value" style="color:var(--text-3); font-size:18px;">-</div>
                 <div class="stat-note">Belum ada transaksi lunas</div>
             @endif
         </div>
         <div class="stat-icon" style="width:46px; height:46px; border-radius:12px; background:rgba(255,255,255,0.7); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid rgba(229,233,230,0.85); box-shadow:0 4px 12px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.9); color:#111827; display:flex; align-items:center; justify-content:center;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect width="20" height="14" x="2" y="5" rx="2"></rect>
                 <line x1="2" x2="22" y1="10" y2="10"></line>
                 <path d="M6 15h2"></path>
@@ -48,12 +48,12 @@
                 <div class="stat-value">{{ number_format($totalOrdersCount) }}</div>
                 <div class="stat-note">Hari ini: <strong>{{ $todayOrdersCount }}</strong> pesanan</div>
             @else
-                <div class="stat-value" style="color:var(--text-3); font-size:18px;">–</div>
+                <div class="stat-value" style="color:var(--text-3); font-size:18px;">-</div>
                 <div class="stat-note">Belum ada pesanan masuk</div>
             @endif
         </div>
         <div class="stat-icon" style="width:46px; height:46px; border-radius:12px; background:rgba(255,255,255,0.7); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid rgba(229,233,230,0.85); box-shadow:0 4px 12px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.9); color:#111827; display:flex; align-items:center; justify-content:center;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M16 2v4"></path>
                 <path d="M8 2v4"></path>
                 <rect width="18" height="18" x="3" y="4" rx="2"></rect>
@@ -71,7 +71,7 @@
             <div class="stat-note">Item tersedia di menu</div>
         </div>
         <div class="stat-icon" style="width:46px; height:46px; border-radius:12px; background:rgba(255,255,255,0.7); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid rgba(229,233,230,0.85); box-shadow:0 4px 12px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.9); color:#111827; display:flex; align-items:center; justify-content:center;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
                 <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
                 <line x1="6" y1="2" x2="6" y2="4"></line>
@@ -89,12 +89,12 @@
                 <div class="stat-value" style="font-size:16px; color:#111827;">{{ $peakHour }}</div>
                 <div class="stat-note">Jam tersibuk dari data nyata</div>
             @else
-                <div class="stat-value" style="color:var(--text-3); font-size:18px;">–</div>
+                <div class="stat-value" style="color:var(--text-3); font-size:18px;">-</div>
                 <div class="stat-note">Belum ada data transaksi</div>
             @endif
         </div>
         <div class="stat-icon" style="width:46px; height:46px; border-radius:12px; background:rgba(255,255,255,0.7); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border:1px solid rgba(229,233,230,0.85); box-shadow:0 4px 12px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.9); color:#111827; display:flex; align-items:center; justify-content:center;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10"></circle>
                 <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
@@ -102,77 +102,143 @@
     </div>
 </div>
 
-{{-- ── GRAFIK PENJUALAN ── --}}
-<div class="dash-chart-card" style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:24px; box-shadow:var(--shadow-sm); margin-bottom:24px;">
-    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; padding-bottom:18px; border-bottom:1px solid var(--border);">
-        <div>
-            <h3 style="font-size:16px; font-weight:700; color:var(--text-1);">Grafik Penjualan &amp; Pendapatan</h3>
-            <p style="font-size:12.5px; color:var(--text-3); margin-top:4px;">Tren transaksi pesanan dan akumulasi omset Kedai Cap Tiga Buaya</p>
+{{-- GRAFIK PENJUALAN & PENDAPATAN --}}
+<div class="dash-chart-card">
+    <div class="chart-card-header">
+        <div class="chart-card-title-wrap">
+            <h3>Grafik Penjualan &amp; Pendapatan</h3>
+            <p id="chartPeriodSubtitle">
+                @if($totalOrdersCount > 0)
+                    Periode aktif: {{ $initialChart['periodLabel'] }}
+                @else
+                    Tren transaksi pesanan dan akumulasi omset Kedai Cap Tiga Buaya
+                @endif
+            </p>
         </div>
+
         @if($totalOrdersCount > 0)
-        <div style="display:flex; background:var(--bg); border-radius:var(--radius-sm); padding:3px; border:1px solid var(--border);">
-            <button type="button" class="chart-tab active" onclick="switchPeriod(this, 'minggu')">Minggu Ini</button>
-            <button type="button" class="chart-tab" onclick="switchPeriod(this, 'bulan')">Bulan Ini</button>
+        <div class="chart-controls-wrap">
+            <div class="chart-tabs-bar" role="group" aria-label="Pilih periode grafik penjualan">
+                <button type="button" class="chart-tab" data-period="hari" aria-pressed="false" aria-label="Tampilkan grafik Harian per jam">Harian</button>
+                <button type="button" class="chart-tab" data-period="5hari" aria-pressed="false" aria-label="Tampilkan grafik 5 Hari terakhir">5 Hari</button>
+                <button type="button" class="chart-tab active" data-period="minggu" aria-pressed="true" aria-label="Tampilkan grafik Minggu Ini">Minggu Ini</button>
+                <button type="button" class="chart-tab" data-period="bulan" aria-pressed="false" aria-label="Tampilkan grafik Bulan Ini">Bulan Ini</button>
+                <button type="button" class="chart-tab" data-period="tahun" aria-pressed="false" aria-label="Tampilkan grafik 1 Tahun terakhir">1 Tahun</button>
+                <button type="button" class="chart-tab" data-period="maks" aria-pressed="false" aria-label="Tampilkan grafik seluruh riwayat Maks">Maks</button>
+            </div>
+
+            {{-- Pemilih Tanggal Khusus Mode Harian --}}
+            <div class="chart-daily-bar" id="dailyDateToolbar" style="display: none;" aria-label="Navigasi tanggal mode harian">
+                <button type="button" class="chart-date-nav-btn" id="btnPrevDay" aria-label="Lihat hari sebelumnya">
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <label for="chartDateInput" class="chart-sr-only">Pilih tanggal laporan harian</label>
+                <input
+                    type="date"
+                    id="chartDateInput"
+                    class="chart-date-input"
+                    value="{{ $todayDate }}"
+                    max="{{ $todayDate }}"
+                    aria-label="Pilih tanggal laporan harian"
+                >
+                <button type="button" class="chart-date-nav-btn" id="btnNextDay" aria-label="Lihat hari berikutnya" disabled>
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
+                <span class="chart-daily-human" id="dailyDateHumanLabel"></span>
+            </div>
         </div>
         @endif
     </div>
 
     @if($totalOrdersCount > 0)
-        {{-- ── SUMMARY HIGHLIGHTS (isi dari PHP langsung, bukan JS dummy) ── --}}
-        <div class="dash-highlights" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:24px;">
-            <div style="background:var(--bg); border-radius:var(--radius-md); padding:14px 16px; border:1px solid var(--border);">
-                <div style="font-size:12px; color:var(--text-3); font-weight:600; text-transform:uppercase;" id="stat-omset-title">Omset Minggu Ini</div>
-                <div style="font-size:20px; font-weight:800; color:var(--green-700); margin-top:4px;" id="stat-omset">
-                    {{ $weekRevenue > 0 ? 'Rp '.number_format($weekRevenue, 0, ',', '.') : '–' }}
+        @php
+            $s = $initialChart['summary'];
+        @endphp
+        {{-- 4 KARTU HIGHLIGHT PERIODE AKTIF --}}
+        <div class="dash-highlights">
+            <div class="highlight-card">
+                <div class="highlight-label" id="stat-omset-title">{{ $s['omsetTitle'] }}</div>
+                <div class="highlight-value highlight-value--green" id="stat-omset">
+                    {{ $s['omset'] > 0 ? 'Rp ' . number_format($s['omset'], 0, ',', '.') : '-' }}
                 </div>
-                <div style="font-size:11.5px; color:var(--text-3); margin-top:4px;" id="stat-omset-note">
-                    {{ $weekRevenue > 0 ? 'Dari pesanan lunas' : 'Belum ada pemasukan minggu ini' }}
-                </div>
+                <div class="highlight-note" id="stat-omset-note">{{ $s['omsetNote'] }}</div>
+                <div class="highlight-comparison" id="stat-omset-comparison" style="display: none;"></div>
             </div>
-            <div style="background:var(--bg); border-radius:var(--radius-md); padding:14px 16px; border:1px solid var(--border);">
-                <div style="font-size:12px; color:var(--text-3); font-weight:600; text-transform:uppercase;">Total Transaksi</div>
-                <div style="font-size:20px; font-weight:800; color:var(--text-1); margin-top:4px;" id="stat-transaksi">
-                    {{ $weekOrders > 0 ? $weekOrders.' Pesanan' : '–' }}
+
+            <div class="highlight-card">
+                <div class="highlight-label">Total Transaksi</div>
+                <div class="highlight-value" id="stat-transaksi">
+                    {{ $s['orders'] > 0 ? $s['orders'] . ' Pesanan' : '-' }}
                 </div>
-                <div style="font-size:11.5px; color:var(--text-3); margin-top:4px;" id="stat-transaksi-note">
-                    {{ $weekOrders > 0 ? 'Minggu ini' : 'Belum ada pesanan minggu ini' }}
-                </div>
+                <div class="highlight-note" id="stat-transaksi-note">{{ $s['ordersNote'] }}</div>
             </div>
-            <div style="background:var(--bg); border-radius:var(--radius-md); padding:14px 16px; border:1px solid var(--border);">
-                <div style="font-size:12px; color:var(--text-3); font-weight:600; text-transform:uppercase;">Rata-rata Harian</div>
-                <div style="font-size:20px; font-weight:800; color:var(--text-1); margin-top:4px;" id="stat-rata">
-                    {{ $weekAvgDaily > 0 ? 'Rp '.number_format(round($weekAvgDaily), 0, ',', '.') : '–' }}
+
+            <div class="highlight-card">
+                <div class="highlight-label" id="stat-rata-label">{{ $s['avgLabel'] }}</div>
+                <div class="highlight-value" id="stat-rata">
+                    {{ $s['avg'] > 0 ? 'Rp ' . number_format($s['avg'], 0, ',', '.') : '-' }}
                 </div>
-                <div style="font-size:11.5px; color:var(--text-3); margin-top:4px;" id="stat-rata-note">Per hari minggu ini</div>
+                <div class="highlight-note" id="stat-rata-note">{{ $s['avgNote'] }}</div>
             </div>
-            <div style="background:var(--bg); border-radius:var(--radius-md); padding:14px 16px; border:1px solid var(--border);">
-                <div style="font-size:12px; color:var(--text-3); font-weight:600; text-transform:uppercase;">Jam Terpadat</div>
-                <div style="font-size:20px; font-weight:800; color:#111827; margin-top:4px;">
-                    {{ $peakHour ?? '–' }}
+
+            <div class="highlight-card">
+                <div class="highlight-label">Jam Terpadat</div>
+                <div class="highlight-value" id="stat-peak-hour">
+                    {{ $s['peakHour'] ?? '-' }}
                 </div>
-                <div style="font-size:11.5px; color:var(--text-3); margin-top:4px;">
-                    {{ $peakHour ? 'Dari data transaksi nyata' : 'Belum ada data' }}
+                <div class="highlight-note" id="stat-peak-note">
+                    {{ $s['peakHour'] ? 'Pada periode terpilih' : 'Belum ada transaksi' }}
                 </div>
             </div>
         </div>
 
-        {{-- CANVAS CHART CONTAINER --}}
-        <div style="position:relative; width:100%; height:260px; padding-top:10px;">
-            <canvas id="salesChart"></canvas>
+        {{-- EMPTY-PERIOD NOTICE (hanya muncul bila periode terpilih memiliki 0 pesanan) --}}
+        <div class="chart-empty-banner" id="chartEmptyBanner" style="{{ $s['orders'] === 0 ? '' : 'display: none;' }}">
+            <i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i>
+            <span id="chartEmptyText">Belum ada transaksi pada periode ini.</span>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:20px; margin-top:20px; padding-top:14px; border-top:1px solid #f1f5f3; font-size:12.5px; color:var(--text-3);">
-            <span style="display:flex; align-items:center; gap:6px;">
-                <span style="width:18px; height:3px; background:#2d7a40; border-radius:2px;"></span>
-                Tren Omset Harian
-            </span>
+        {{-- AREA CANVAS CHART + LOADING & ERROR STATE --}}
+        <div class="chart-canvas-wrap" id="chartCanvasWrap">
+            <canvas id="salesChart" aria-label="Grafik garis penjualan dan pendapatan"></canvas>
+
+            {{-- Loading State --}}
+            <div class="chart-overlay-state" id="chartLoadingOverlay" style="display: none;" aria-busy="true" aria-label="Memuat data grafik">
+                <div class="chart-spinner" aria-hidden="true"></div>
+                <span>Memuat data grafik...</span>
+            </div>
+
+            {{-- Error State --}}
+            <div class="chart-overlay-state chart-overlay-state--error" id="chartErrorState" style="display: none;" role="alert">
+                <i class="fa-solid fa-triangle-exclamation" style="font-size: 24px;" aria-hidden="true"></i>
+                <p id="chartErrorMessage">Gagal memuat data grafik dari server.</p>
+                <button type="button" class="btn btn-primary btn-sm" id="btnRetryChart">Coba Lagi</button>
+            </div>
+        </div>
+
+        {{-- FOOTER GRAFIK & UNDUH CSV --}}
+        <div class="chart-card-footer">
+            <div class="chart-legend-group">
+                <span class="chart-legend-item">
+                    <span class="chart-legend-line" aria-hidden="true"></span>
+                    <span>Tren Omset Lunas (Garis Lurus)</span>
+                </span>
+                <span class="chart-drilldown-hint" id="chartDrilldownHint">
+                    Klik titik hari pada grafik untuk melihat rincian per jam.
+                </span>
+            </div>
+
+            <button type="button" class="chart-csv-btn" id="btnDownloadCsv" aria-label="Unduh data grafik periode aktif sebagai CSV">
+                <i class="fa-solid fa-file-csv" aria-hidden="true"></i>
+                <span>Unduh CSV</span>
+            </button>
         </div>
 
     @else
-        {{-- ── KOSONG: belum ada pesanan ── --}}
-        <div style="padding:48px 0; text-align:center; color:var(--text-3);">
-            <i class="fa-solid fa-chart-line" style="font-size:40px; opacity:0.25; display:block; margin-bottom:16px;"></i>
-            <div style="font-size:15px; font-weight:700; color:var(--text-2); margin-bottom:6px;">Belum ada data penjualan</div>
+        {{-- EMPTY STATE GLOBAL: belum ada pesanan sama sekali --}}
+        <div style="padding:48px 0; text-align:center; color:var(--text-2);">
+            <i class="fa-solid fa-chart-line" style="font-size:40px; opacity:0.3; display:block; margin-bottom:16px;" aria-hidden="true"></i>
+            <div style="font-size:15px; font-weight:700; color:var(--text-1); margin-bottom:6px;">Belum ada data penjualan</div>
             <div style="font-size:13px;">Grafik akan tampil otomatis setelah ada pesanan masuk dari pelanggan.</div>
         </div>
     @endif
@@ -182,26 +248,345 @@
 
 @push('styles')
 <style>
+    .chart-sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .dash-chart-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 24px;
+    }
+
+    .chart-card-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .chart-card-title-wrap h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-1);
+    }
+
+    .chart-card-title-wrap p {
+        font-size: 12.5px;
+        color: var(--text-2);
+        margin-top: 4px;
+    }
+
+    .chart-controls-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+        max-width: 100%;
+    }
+
+    .chart-tabs-bar {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        background: var(--bg);
+        border-radius: var(--radius-sm);
+        padding: 4px;
+        border: 1px solid var(--border);
+    }
+
     .chart-tab {
         border: none;
         background: transparent;
-        padding: 5px 12px;
-        font-size: 12px;
+        min-height: 34px;
+        padding: 6px 12px;
+        font-size: 12.5px;
         font-weight: 600;
-        color: var(--text-3);
+        color: var(--text-2);
         border-radius: 6px;
         cursor: pointer;
-        transition: all var(--transition);
+        transition: background var(--transition), color var(--transition), box-shadow var(--transition);
         font-family: inherit;
-    }
-    .chart-tab:hover { color: var(--text-1); }
-    .chart-tab.active {
-        background: var(--surface);
-        color: var(--green-800);
-        box-shadow: 0 1px 3px rgba(0,0,0,.08);
+        white-space: nowrap;
     }
 
-    /* ── Bento widget dashboard (mobile saja, desktop tidak berubah) ── */
+    .chart-tab:hover:not(:disabled) {
+        color: var(--text-1);
+        background: rgba(255, 255, 255, 0.55);
+    }
+
+    .chart-tab.active {
+        background: #1D3B23;
+        color: #FFFFFF;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .14);
+    }
+
+    .chart-tab:focus-visible,
+    .chart-date-nav-btn:focus-visible,
+    .chart-date-input:focus-visible,
+    .chart-csv-btn:focus-visible {
+        outline: 3px solid #D97706;
+        outline-offset: 2px;
+    }
+
+    .chart-tab:disabled,
+    .chart-date-nav-btn:disabled,
+    .chart-csv-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    .chart-daily-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .chart-date-nav-btn {
+        min-width: 36px;
+        min-height: 36px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-1);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        transition: background var(--transition), border-color var(--transition);
+    }
+
+    .chart-date-nav-btn:hover:not(:disabled) {
+        background: var(--green-50);
+        border-color: var(--green-500);
+        color: #1D3B23;
+    }
+
+    .chart-date-input {
+        min-height: 36px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-1);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .chart-daily-human {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #1D3B23;
+        padding: 4px 10px;
+        background: #ECFDF5;
+        border: 1px solid #BBF7D0;
+        border-radius: 99px;
+    }
+
+    .dash-highlights {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .highlight-card {
+        background: var(--bg);
+        border-radius: var(--radius-md);
+        padding: 14px 16px;
+        border: 1px solid var(--border);
+    }
+
+    .highlight-label {
+        font-size: 11.5px;
+        color: var(--text-2);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .highlight-value {
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--text-1);
+        margin-top: 4px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .highlight-value--green {
+        color: #1D3B23;
+    }
+
+    .highlight-note {
+        font-size: 12px;
+        color: var(--text-2);
+        margin-top: 4px;
+    }
+
+    .highlight-comparison {
+        margin-top: 6px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #1D3B23;
+    }
+
+    .highlight-comparison.is-negative {
+        color: #991B1B;
+    }
+
+    .chart-empty-banner {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        margin-bottom: 14px;
+        border-radius: 8px;
+        background: #F8FAFC;
+        border: 1px dashed #CBD5E1;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .chart-canvas-wrap {
+        position: relative;
+        width: 100%;
+        height: 280px;
+        padding-top: 8px;
+    }
+
+    .chart-overlay-state {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(2px);
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 20px;
+        text-align: center;
+        color: var(--text-1);
+        font-size: 13.5px;
+        font-weight: 600;
+        z-index: 5;
+    }
+
+    .chart-overlay-state--error {
+        background: #FEF2F2;
+        border: 1px solid #FECACA;
+        color: #991B1B;
+    }
+
+    .chart-spinner {
+        width: 28px;
+        height: 28px;
+        border: 3px solid #D1FAE5;
+        border-top-color: #1D3B23;
+        border-radius: 50%;
+        animation: chartSpin 0.75s linear infinite;
+    }
+
+    @keyframes chartSpin {
+        to { transform: rotate(360deg); }
+    }
+
+    .chart-card-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid #f1f5f3;
+    }
+
+    .chart-legend-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 18px;
+        font-size: 12.5px;
+        color: var(--text-2);
+    }
+
+    .chart-legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: 600;
+    }
+
+    .chart-legend-line {
+        width: 18px;
+        height: 3px;
+        background: #2d7a40;
+        border-radius: 2px;
+    }
+
+    .chart-drilldown-hint {
+        color: var(--text-2);
+        font-size: 12px;
+    }
+
+    .chart-csv-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 36px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        border: 1.5px solid var(--border);
+        background: var(--surface);
+        color: var(--text-1);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background var(--transition), border-color var(--transition), color var(--transition);
+    }
+
+    .chart-csv-btn:hover:not(:disabled) {
+        background: var(--green-50);
+        border-color: #1D3B23;
+        color: #1D3B23;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .chart-spinner { animation: none; }
+        .chart-tab,
+        .chart-date-nav-btn,
+        .chart-csv-btn { transition: none; }
+    }
+
+    @media (max-width: 1024px) {
+        .dash-highlights {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
     @media (max-width: 900px) {
         .stat-grid {
             grid-template-columns: 1fr 1fr;
@@ -209,7 +594,6 @@
             margin-bottom: 16px !important;
         }
 
-        /* Omset jadi widget lebar, Jam Terpadat lebar, sisanya 2 kolom */
         .stat-grid .stat-card:nth-child(1),
         .stat-grid .stat-card:nth-child(4) { grid-column: 1 / -1; }
 
@@ -227,18 +611,75 @@
             height: 36px !important;
         }
 
-        .dash-highlights {
-            grid-template-columns: 1fr 1fr !important;
-            gap: 10px !important;
-            margin-bottom: 16px !important;
+        .chart-controls-wrap {
+            width: 100%;
+            align-items: stretch;
         }
-
-        .dash-highlights > div { padding: 12px !important; }
-        .dash-highlights > div > div:nth-child(2) { font-size: 17px !important; }
 
         .dash-chart-card {
             padding: 16px !important;
             border-radius: var(--radius-md) !important;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .chart-tabs-bar {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            width: 100%;
+            gap: 6px;
+            padding: 6px;
+        }
+
+        .chart-tab {
+            min-height: 44px;
+            padding: 8px 6px;
+            font-size: 12.5px;
+            text-align: center;
+        }
+
+        .chart-daily-bar {
+            width: 100%;
+        }
+
+        .chart-date-nav-btn {
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        .chart-date-input {
+            flex: 1 1 auto;
+            min-width: 0;
+            min-height: 44px;
+            font-size: 14px;
+        }
+
+        .chart-daily-human {
+            flex: 1 1 100%;
+            text-align: center;
+        }
+
+        .dash-highlights {
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .highlight-card {
+            padding: 12px;
+        }
+
+        .highlight-value {
+            font-size: 16px;
+        }
+
+        .chart-canvas-wrap {
+            height: 240px;
+        }
+
+        .chart-csv-btn {
+            width: 100%;
+            min-height: 44px;
+            justify-content: center;
         }
     }
 </style>
@@ -248,111 +689,375 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 <script>
-    const chartDataWeek  = @json($chartWeek);
-    const chartDataMonth = @json($chartMonth);
+document.addEventListener('DOMContentLoaded', () => {
+    const chartDataUrl = "{{ route('admin.dashboard.chart') }}";
+    const todayIso = "{{ $todayDate }}";
+    let activeChartData = @json($initialChart);
+    let activePeriod = activeChartData.period || 'minggu';
+    let activeDate = activeChartData.date || todayIso;
+    let lastRequested = { period: activePeriod, date: activeDate };
 
-    const weekStats = {
-        omset   : {{ $weekRevenue }},
-        orders  : {{ $weekOrders }},
-        avgDaily: {{ round($weekAvgDaily) }},
-    };
-    const monthStats = {
-        omset   : {{ $monthRevenue }},
-        orders  : {{ $monthOrders }},
-        avgDaily: {{ round($monthAvgDaily) }},
-    };
+    const tabButtons = document.querySelectorAll('.chart-tab');
+    const dailyBar = document.getElementById('dailyDateToolbar');
+    const dateInput = document.getElementById('chartDateInput');
+    const btnPrevDay = document.getElementById('btnPrevDay');
+    const btnNextDay = document.getElementById('btnNextDay');
+    const dailyHumanEl = document.getElementById('dailyDateHumanLabel');
+    const subtitleEl = document.getElementById('chartPeriodSubtitle');
+    const drilldownHintEl = document.getElementById('chartDrilldownHint');
 
-    // ── Format Rupiah ──
-    function formatRp(n) {
-        if (n <= 0) return '–';
-        if (n >= 1_000_000) return 'Rp ' + (n / 1_000_000).toFixed(1).replace('.0', '') + ' Jt';
-        if (n >= 1_000)     return 'Rp ' + Math.round(n / 1_000) + ' Rb';
-        return 'Rp ' + n.toLocaleString('id-ID');
+    const statOmsetTitle = document.getElementById('stat-omset-title');
+    const statOmset = document.getElementById('stat-omset');
+    const statOmsetNote = document.getElementById('stat-omset-note');
+    const statOmsetComp = document.getElementById('stat-omset-comparison');
+    const statTransaksi = document.getElementById('stat-transaksi');
+    const statTransaksiNote = document.getElementById('stat-transaksi-note');
+    const statRataLabel = document.getElementById('stat-rata-label');
+    const statRata = document.getElementById('stat-rata');
+    const statRataNote = document.getElementById('stat-rata-note');
+    const statPeakHour = document.getElementById('stat-peak-hour');
+    const statPeakNote = document.getElementById('stat-peak-note');
+
+    const emptyBanner = document.getElementById('chartEmptyBanner');
+    const emptyText = document.getElementById('chartEmptyText');
+    const loadingOverlay = document.getElementById('chartLoadingOverlay');
+    const errorState = document.getElementById('chartErrorState');
+    const errorMsgEl = document.getElementById('chartErrorMessage');
+    const btnRetry = document.getElementById('btnRetryChart');
+    const btnCsv = document.getElementById('btnDownloadCsv');
+    const canvasEl = document.getElementById('salesChart');
+
+    function formatRpCompact(n) {
+        const num = Number(n || 0);
+        if (num <= 0) return 'Rp 0';
+        if (num >= 1_000_000) return 'Rp ' + (num / 1_000_000).toFixed(1).replace('.0', '').replace('.', ',') + ' Jt';
+        if (num >= 1_000) return 'Rp ' + Math.round(num / 1_000) + ' Rb';
+        return 'Rp ' + num.toLocaleString('id-ID');
     }
 
-    // ── Chart.js setup ──
-    const ctx = document.getElementById('salesChart').getContext('2d');
+    function formatRpExact(n) {
+        const num = Number(n || 0);
+        return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
 
+    function shiftIsoDate(isoDate, deltaDays) {
+        const parts = isoDate.split('-').map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        d.setDate(d.getDate() + deltaDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+
+    // Plugin kustom garis crosshair vertikal putus-putus ala Google Finance
+    const crosshairPlugin = {
+        id: 'googleCrosshair',
+        afterDatasetsDraw(chart) {
+            const active = chart.getActiveElements();
+            if (!active || active.length === 0) return;
+
+            const x = active[0].element.x;
+            const { top, bottom } = chart.chartArea;
+            const c = chart.ctx;
+
+            c.save();
+            c.beginPath();
+            c.setLineDash([4, 4]);
+            c.lineWidth = 1.25;
+            c.strokeStyle = 'rgba(29, 59, 35, 0.45)';
+            c.moveTo(x, top);
+            c.lineTo(x, bottom);
+            c.stroke();
+            c.restore();
+        }
+    };
+
+    const ctx = canvasEl.getContext('2d');
     const gradient = ctx.createLinearGradient(0, 0, 0, 260);
-    gradient.addColorStop(0,   'rgba(45,122,64,0.35)');
-    gradient.addColorStop(0.7, 'rgba(45,122,64,0.07)');
-    gradient.addColorStop(1,   'rgba(45,122,64,0.00)');
+    gradient.addColorStop(0, 'rgba(45, 122, 64, 0.30)');
+    gradient.addColorStop(0.7, 'rgba(45, 122, 64, 0.06)');
+    gradient.addColorStop(1, 'rgba(45, 122, 64, 0.00)');
 
     const salesChart = new Chart(ctx, {
         type: 'line',
         data: {
-            labels: chartDataWeek.labels,
+            labels: activeChartData.labels,
             datasets: [{
-                label: 'Omset',
-                data: chartDataWeek.omset,
+                label: 'Omset Lunas',
+                data: activeChartData.omset,
                 fill: true,
                 backgroundColor: gradient,
                 borderColor: '#2d7a40',
-                borderWidth: 3,
-                tension: 0.42,
-                pointBackgroundColor: '#ffffff',
-                pointBorderColor: '#2d7a40',
-                pointBorderWidth: 3,
-                pointRadius: 5,
-                pointHoverRadius: 8,
+                borderWidth: 2.5,
+                tension: 0,
+                pointBackgroundColor: '#1D3B23',
+                pointBorderColor: '#FFFFFF',
+                pointBorderWidth: 2,
+                pointRadius: (context) => {
+                    const val = context.dataset.data[context.dataIndex];
+                    return Number(val) > 0 ? 2.5 : 0;
+                },
+                pointHoverRadius: 6,
+                pointHoverBackgroundColor: '#1D3B23',
+                pointHoverBorderColor: '#FFFFFF',
+                pointHoverBorderWidth: 2.5,
+                pointHitRadius: 16
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
+            onHover(event, elements, chart) {
+                const idx = elements && elements.length ? elements[0].index : null;
+                const hasDrillDate = idx !== null && activeChartData.dates && activeChartData.dates[idx];
+                chart.canvas.style.cursor = hasDrillDate ? 'pointer' : 'crosshair';
+            },
+            onClick(event, _elements, chart) {
+                const points = chart.getElementsAtEventForMode(event, 'index', { intersect: false }, true);
+                if (!points || points.length === 0) return;
+                const idx = points[0].index;
+                const targetDate = activeChartData.dates && activeChartData.dates[idx];
+                if (targetDate) {
+                    loadChart('hari', targetDate);
+                }
+            },
             plugins: {
                 legend: { display: false },
                 tooltip: {
+                    backgroundColor: '#0f2d18',
+                    titleColor: '#FFFFFF',
+                    bodyColor: '#FFFFFF',
+                    padding: 12,
+                    cornerRadius: 8,
+                    displayColors: false,
+                    titleFont: { size: 12.5, weight: '700' },
+                    bodyFont: { size: 12.5, weight: '600' },
                     callbacks: {
-                        label: c => ' Omset: ' + formatRp(c.parsed.y),
+                        title(items) {
+                            if (!items || !items.length) return '';
+                            const idx = items[0].dataIndex;
+                            return (activeChartData.fullLabels && activeChartData.fullLabels[idx]) || items[0].label;
+                        },
+                        label(context) {
+                            const idx = context.dataIndex;
+                            const omsetVal = Number(context.parsed.y || 0);
+                            const countVal = (activeChartData.jumlah && activeChartData.jumlah[idx]) || 0;
+                            return [
+                                'Omset: ' + formatRpExact(omsetVal),
+                                'Transaksi: ' + countVal + ' Pesanan Lunas'
+                            ];
+                        }
                     }
                 }
             },
             scales: {
                 x: {
                     grid: { color: '#f4f7f5' },
-                    ticks: { color: '#7a9482', font: { size: 12, weight: '600' } }
+                    ticks: {
+                        color: '#576b5d',
+                        font: { size: 11.5, weight: '600' },
+                        maxRotation: 0,
+                        autoSkip: true,
+                        maxTicksLimit: 12
+                    }
                 },
                 y: {
+                    beginAtZero: true,
                     grid: { color: '#f4f7f5', drawBorder: false },
-                    ticks: { color: '#7a9482', font: { size: 11 }, callback: v => formatRp(v) },
-                    beginAtZero: true
+                    ticks: {
+                        color: '#576b5d',
+                        font: { size: 11.5 },
+                        callback: (v) => formatRpCompact(v)
+                    }
                 }
             }
-        }
+        },
+        plugins: [crosshairPlugin]
     });
 
-    // ── Update stat cards saat switch tab ──
-    function updateStats(stats, period) {
-        const isWeek = period === 'minggu';
-        const titleText = isWeek ? 'Omset Minggu Ini' : 'Omset Bulan Ini';
-        const emptyNoteText = isWeek ? 'Belum ada pemasukan minggu ini' : 'Belum ada pemasukan bulan ini';
-        const ordersNoteText = isWeek ? 'Minggu ini' : 'Bulan ini';
-        const emptyOrdersNote = isWeek ? 'Belum ada pesanan minggu ini' : 'Belum ada pesanan bulan ini';
-        const avgNoteText = isWeek ? 'Per hari minggu ini' : 'Per hari bulan ini';
-
-        document.getElementById('stat-omset-title').innerText = titleText;
-        document.getElementById('stat-omset').innerText       = formatRp(stats.omset);
-        document.getElementById('stat-omset-note').innerText  = stats.omset > 0 ? 'Dari pesanan lunas' : emptyNoteText;
-        document.getElementById('stat-transaksi').innerText   = stats.orders > 0 ? stats.orders + ' Pesanan' : '–';
-        document.getElementById('stat-transaksi-note').innerText = stats.orders > 0 ? ordersNoteText : emptyOrdersNote;
-        document.getElementById('stat-rata').innerText        = formatRp(stats.avgDaily);
-        document.getElementById('stat-rata-note').innerText   = avgNoteText;
+    function setControlsDisabled(disabled) {
+        tabButtons.forEach(b => { b.disabled = disabled; });
+        if (dateInput) dateInput.disabled = disabled;
+        if (btnPrevDay) btnPrevDay.disabled = disabled;
+        if (btnNextDay) btnNextDay.disabled = disabled || activeDate >= todayIso;
+        if (btnCsv) btnCsv.disabled = disabled;
     }
 
-    // ── Switch periode ──
-    function switchPeriod(btn, period) {
-        document.querySelectorAll('.chart-tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+    function syncControlsUI() {
+        tabButtons.forEach(btn => {
+            const isMatch = btn.dataset.period === activePeriod;
+            btn.classList.toggle('active', isMatch);
+            btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
 
-        const d = period === 'minggu' ? chartDataWeek : chartDataMonth;
-        salesChart.data.labels           = d.labels;
-        salesChart.data.datasets[0].data = d.omset;
+        const isDaily = activePeriod === 'hari';
+        if (dailyBar) dailyBar.style.display = isDaily ? 'flex' : 'none';
+        if (dateInput) dateInput.value = activeDate;
+        if (btnNextDay) btnNextDay.disabled = activeDate >= todayIso;
+        if (dailyHumanEl) {
+            dailyHumanEl.textContent = isDaily ? (activeChartData.periodLabel || activeDate) : '';
+        }
+
+        const canDrillDown = ['5hari', 'minggu', 'bulan'].includes(activePeriod);
+        if (drilldownHintEl) {
+            drilldownHintEl.style.display = canDrillDown ? 'inline' : 'none';
+        }
+    }
+
+    function applyChartPayload(payload) {
+        activeChartData = payload;
+        activePeriod = payload.period || 'minggu';
+        activeDate = payload.date || todayIso;
+
+        const summary = payload.summary || {};
+
+        if (subtitleEl) {
+            subtitleEl.textContent = 'Periode aktif: ' + (payload.periodLabel || '');
+        }
+
+        if (statOmsetTitle) statOmsetTitle.textContent = summary.omsetTitle || 'Omset';
+        if (statOmset) statOmset.textContent = summary.omset > 0 ? formatRpExact(summary.omset) : '-';
+        if (statOmsetNote) statOmsetNote.textContent = summary.omsetNote || '';
+
+        if (statOmsetComp) {
+            if (summary.comparison) {
+                statOmsetComp.textContent = summary.comparison;
+                statOmsetComp.classList.toggle('is-negative', String(summary.comparison).startsWith('-'));
+                statOmsetComp.style.display = 'block';
+            } else {
+                statOmsetComp.style.display = 'none';
+                statOmsetComp.textContent = '';
+            }
+        }
+
+        if (statTransaksi) statTransaksi.textContent = summary.orders > 0 ? summary.orders + ' Pesanan' : '-';
+        if (statTransaksiNote) statTransaksiNote.textContent = summary.ordersNote || '';
+
+        if (statRataLabel) statRataLabel.textContent = summary.avgLabel || 'Rata-rata';
+        if (statRata) statRata.textContent = summary.avg > 0 ? formatRpExact(summary.avg) : '-';
+        if (statRataNote) statRataNote.textContent = summary.avgNote || '';
+
+        if (statPeakHour) statPeakHour.textContent = summary.peakHour || '-';
+        if (statPeakNote) statPeakNote.textContent = summary.peakHour ? 'Pada periode terpilih' : 'Belum ada transaksi';
+
+        if (emptyBanner && emptyText) {
+            if (Number(summary.orders || 0) === 0) {
+                emptyText.textContent = activePeriod === 'hari'
+                    ? `Belum ada transaksi pada tanggal ${payload.periodLabel}.`
+                    : 'Belum ada transaksi pada periode ini.';
+                emptyBanner.style.display = 'flex';
+            } else {
+                emptyBanner.style.display = 'none';
+            }
+        }
+
+        salesChart.data.labels = payload.labels || [];
+        salesChart.data.datasets[0].data = payload.omset || [];
         salesChart.update('active');
 
-        updateStats(period === 'minggu' ? weekStats : monthStats, period);
+        syncControlsUI();
     }
+
+    async function loadChart(period, date = activeDate) {
+        lastRequested = { period, date };
+        if (errorState) errorState.style.display = 'none';
+        if (loadingOverlay) loadingOverlay.style.display = 'flex';
+        setControlsDisabled(true);
+
+        try {
+            const params = new URLSearchParams({ period });
+            if (period === 'hari' && date) {
+                params.set('date', date);
+            }
+            const res = await fetch(`${chartDataUrl}?${params.toString()}`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(data.message || `Gagal memuat data grafik (HTTP ${res.status}).`);
+            }
+            applyChartPayload(data);
+        } catch (err) {
+            console.error('Dashboard chart error:', err);
+            if (errorMsgEl) errorMsgEl.textContent = err.message || 'Gagal memuat data grafik. Periksa koneksi lalu coba lagi.';
+            if (errorState) errorState.style.display = 'flex';
+        } finally {
+            if (loadingOverlay) loadingOverlay.style.display = 'none';
+            setControlsDisabled(false);
+            syncControlsUI();
+        }
+    }
+
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetPeriod = btn.dataset.period;
+            if (!targetPeriod) return;
+            loadChart(targetPeriod, activeDate);
+        });
+    });
+
+    if (dateInput) {
+        dateInput.addEventListener('change', () => {
+            const chosen = dateInput.value;
+            if (!chosen) return;
+            const safeDate = chosen > todayIso ? todayIso : chosen;
+            loadChart('hari', safeDate);
+        });
+    }
+
+    if (btnPrevDay) {
+        btnPrevDay.addEventListener('click', () => {
+            const prev = shiftIsoDate(activeDate, -1);
+            loadChart('hari', prev);
+        });
+    }
+
+    if (btnNextDay) {
+        btnNextDay.addEventListener('click', () => {
+            if (activeDate >= todayIso) return;
+            const next = shiftIsoDate(activeDate, 1);
+            loadChart('hari', next > todayIso ? todayIso : next);
+        });
+    }
+
+    if (btnRetry) {
+        btnRetry.addEventListener('click', () => {
+            loadChart(lastRequested.period, lastRequested.date);
+        });
+    }
+
+    if (btnCsv) {
+        btnCsv.addEventListener('click', () => {
+            const rows = [['Waktu/Tanggal', 'Jumlah Pesanan Lunas', 'Omset Lunas (Rp)']];
+            const fullLabels = activeChartData.fullLabels || activeChartData.labels || [];
+            const jumlahArr = activeChartData.jumlah || [];
+            const omsetArr = activeChartData.omset || [];
+
+            for (let i = 0; i < fullLabels.length; i++) {
+                const label = String(fullLabels[i] || '').replace(/"/g, '""');
+                const qty = Number(jumlahArr[i] || 0);
+                const amt = Number(omsetArr[i] || 0);
+                rows.push([`"${label}"`, qty, amt]);
+            }
+
+            const csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const suffix = activePeriod === 'hari' ? `${activePeriod}_${activeDate}` : activePeriod;
+            a.href = url;
+            a.download = `laporan_penjualan_${suffix}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+    }
+
+    syncControlsUI();
+});
 </script>
 @endpush
 @endif
