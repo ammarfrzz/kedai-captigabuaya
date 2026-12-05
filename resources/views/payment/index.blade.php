@@ -284,14 +284,13 @@
                     </div>
                 </div>
 
-                <button type="button" class="payment-btn-submit" id="btnConfirmPaymentMobile">
+                <button type="button" class="payment-btn-submit" id="btnConfirmPaymentMobile" disabled>
                     <span>Bayar & Konfirmasi</span>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                         <polyline points="12 5 19 12 12 19"></polyline>
                     </svg>
                 </button>
-                <p class="table-submit-hint" id="tableSubmitHintMobile" style="display: none;">Pilih nomor meja terlebih dahulu untuk melanjutkan.</p>
             </div>
 
             {{-- ── RIGHT COLUMN: Ringkasan Pesanan & Tombol Checkout ── --}}
@@ -330,14 +329,13 @@
                     </div>
 
                     {{-- Submit Button --}}
-                    <button type="button" class="payment-btn-submit" id="btnConfirmPayment">
+                    <button type="button" class="payment-btn-submit" id="btnConfirmPayment" disabled>
                         <span>Bayar & Konfirmasi</span>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                             <polyline points="12 5 19 12 12 19"></polyline>
                         </svg>
                     </button>
-                    <p class="table-submit-hint" id="tableSubmitHintDesktop" style="display: none;">Pilih nomor meja terlebih dahulu untuk melanjutkan.</p>
                 </div>
             </aside>
 
@@ -487,8 +485,6 @@
             const btnRefreshTables = document.getElementById('btnRefreshTables');
             const btnRetryTables = document.getElementById('btnRetryTables');
             const btnEmptyRetryTables = document.getElementById('btnEmptyRetryTables');
-            const tableSubmitHintDesktop = document.getElementById('tableSubmitHintDesktop');
-            const tableSubmitHintMobile = document.getElementById('tableSubmitHintMobile');
             const custNotesInput = document.getElementById('custNotes');
 
             let tablesState = @json($tables->map(fn($t) => ['table_number' => (int) $t->table_number, 'status' => $t->status])->values());
@@ -523,12 +519,12 @@
 
             function updateSubmitButtonState() {
                 const hasItems = Object.keys(cart).length > 0;
-                const needsTable = orderType === 'dine-in' && !selectedTableNumber;
-                setPayDisabled(!hasItems || needsTable);
+                const hasCustomerName = custNameInput && custNameInput.value.trim().length > 0;
+                const hasTableIfDineIn = orderType !== 'dine-in' || Boolean(selectedTableNumber);
+                const hasPaymentMethod = Boolean(selectedMethod);
 
-                const showHint = hasItems && needsTable;
-                if (tableSubmitHintDesktop) tableSubmitHintDesktop.style.display = showHint ? 'block' : 'none';
-                if (tableSubmitHintMobile) tableSubmitHintMobile.style.display = showHint ? 'block' : 'none';
+                const isReady = hasItems && hasCustomerName && hasTableIfDineIn && hasPaymentMethod;
+                setPayDisabled(!isReady);
             }
 
             function padTableNo(num) {
@@ -738,6 +734,11 @@
                 });
             });
 
+            if (custNameInput) {
+                custNameInput.addEventListener('input', updateSubmitButtonState);
+                custNameInput.addEventListener('change', updateSubmitButtonState);
+            }
+
             // 3. Toggle Metode Pembayaran
             const methodLabels = document.querySelectorAll('.payment-method-item');
 
@@ -748,6 +749,7 @@
                     const radio = label.querySelector('input[type="radio"]');
                     radio.checked = true;
                     selectedMethod = radio.value;
+                    updateSubmitButtonState();
                 });
             });
 
