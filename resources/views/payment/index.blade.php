@@ -130,9 +130,9 @@
                                 </span>
                             </div>
 
-                            {{-- Loading State (50 skeleton kotak) --}}
+                            {{-- Loading State (skeleton kotak) --}}
                             <div class="table-grid" id="tableGridLoading" style="display: none;" aria-busy="true" aria-label="Memuat denah meja">
-                                @for ($i = 1; $i <= 50; $i++)
+                                @for ($i = 1; $i <= max(12, $tables->count()); $i++)
                                     <div class="table-seat-skeleton" aria-hidden="true"></div>
                                 @endfor
                             </div>
@@ -147,12 +147,12 @@
                             {{-- Empty State --}}
                             <div class="table-state-box" id="tableGridEmpty" style="display: none;">
                                 <p class="table-state-title">Denah Meja Belum Tersedia</p>
-                                <p class="table-state-desc">Data 50 meja belum tersedia saat ini. Silakan hubungi kasir atau pilih tipe pesanan Bungkus (Takeaway).</p>
+                                <p class="table-state-desc">Data meja belum tersedia saat ini. Silakan hubungi kasir atau pilih tipe pesanan Bungkus (Takeaway).</p>
                                 <button type="button" class="table-retry-btn" id="btnEmptyRetryTables">Muat Ulang</button>
                             </div>
 
-                            {{-- Grid 50 Meja --}}
-                            <div class="table-grid" id="tableGrid" role="group" aria-label="Daftar 50 meja Kedai Cap Tiga Buaya" style="{{ $tables->isEmpty() ? 'display: none;' : '' }}">
+                            {{-- Grid Meja --}}
+                            <div class="table-grid" id="tableGrid" role="group" aria-label="Daftar meja Kedai Cap Tiga Buaya" style="{{ $tables->isEmpty() ? 'display: none;' : '' }}">
                                 @foreach ($tables as $tbl)
                                     @php
                                         $isAvailable = $tbl->status === 'available';

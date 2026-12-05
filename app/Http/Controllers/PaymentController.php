@@ -24,7 +24,7 @@ class PaymentController extends Controller
     }
 
     /**
-     * Endpoint JSON untuk mengambil status terbaru 50 meja.
+     * Endpoint JSON untuk mengambil status terbaru seluruh meja.
      */
     public function tableStatus()
     {
@@ -52,7 +52,8 @@ class PaymentController extends Controller
             'table_number'   => [
                 $isDineInRequest ? 'required' : 'nullable',
                 'integer',
-                'between:1,50',
+                'min:1',
+                'exists:cafe_tables,table_number',
             ],
             'notes'          => ['nullable', 'string', 'max:200'],
             'payment_method' => ['required', 'string'],
@@ -64,7 +65,8 @@ class PaymentController extends Controller
         ], [
             'customer_name.max' => 'Nama pelanggan maksimal 50 karakter.',
             'table_number.required' => 'Silakan pilih nomor meja terlebih dahulu.',
-            'table_number.between' => 'Nomor meja hanya tersedia antara 1 sampai 50.',
+            'table_number.min' => 'Nomor meja tidak valid.',
+            'table_number.exists' => 'Nomor meja yang dipilih tidak tersedia.',
             'table_number.integer' => 'Nomor meja harus berupa angka.',
             'notes.max' => 'Catatan pesanan maksimal 200 karakter.',
         ]);

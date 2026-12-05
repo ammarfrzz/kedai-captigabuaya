@@ -53,12 +53,16 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::patch('/pesanan/{id}/mark-paid', [AdminPesananController::class, 'markAsPaid'])->name('pesanan.markPaid');
     Route::delete('/pesanan/{id}', [AdminPesananController::class, 'destroy'])->name('pesanan.destroy');
 
-    // Kelola Meja (50 Meja)
+    // Kelola Meja
     Route::get('/tables', [AdminTableController::class, 'index'])->name('tables.index');
     Route::get('/tables/status', [AdminTableController::class, 'status'])->name('tables.status');
+    Route::post('/tables', [AdminTableController::class, 'store'])->name('tables.store');
     Route::patch('/tables/{tableNumber}/toggle', [AdminTableController::class, 'toggle'])
         ->whereNumber('tableNumber')
         ->name('tables.toggle');
+    Route::delete('/tables/{tableNumber}', [AdminTableController::class, 'destroy'])
+        ->whereNumber('tableNumber')
+        ->name('tables.destroy');
     Route::post('/tables/reset', [AdminTableController::class, 'reset'])->name('tables.reset');
 
     // Kelola Banner & Gambar Landing Page

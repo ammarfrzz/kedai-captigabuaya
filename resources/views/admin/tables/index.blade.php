@@ -145,6 +145,59 @@
         cursor: wait;
     }
 
+    .admin-table-delete-btn {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255, 255, 255, 0.16);
+        color: #FFFFFF;
+        font-size: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+        z-index: 3;
+    }
+
+    .admin-table-seat.is-occupied .admin-table-delete-btn {
+        background: rgba(0, 0, 0, 0.1);
+        color: #4A4A4A;
+    }
+
+    .admin-table-delete-btn:hover {
+        background: #DC2626 !important;
+        color: #FFFFFF !important;
+        transform: scale(1.08);
+    }
+
+    .admin-table-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(2px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 10000;
+    }
+
+    .admin-table-modal-card {
+        background: var(--surface, #FFFFFF);
+        border: 1px solid var(--border, #E2E8F0);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 400px;
+        padding: 22px;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    }
+    }
+
     .admin-table-seat__num {
         font-size: 15px;
         font-weight: 800;
@@ -298,9 +351,13 @@
 <div class="page-header">
     <div class="page-header-left">
         <h1>Kelola Meja</h1>
-        <p>Pantau dan ubah status keterisian 50 meja pelanggan Kedai Cap Tiga Buaya.</p>
+        <p>Pantau, tambah, hapus, dan ubah status keterisian meja pelanggan Kedai Cap Tiga Buaya.</p>
     </div>
     <div class="page-header-right">
+        <button type="button" class="btn btn-primary" id="btnOpenAddTableModal" aria-label="Tambah meja baru">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            <span>Tambah Meja</span>
+        </button>
         <button type="button" class="btn btn-outline" id="btnRefreshAdminTables" aria-label="Perbarui status meja">
             <i class="fa-solid fa-rotate" aria-hidden="true"></i>
             <span>Perbarui</span>
@@ -360,7 +417,7 @@
             <div class="stat-value">
                 <span id="statTotalCount">{{ $totalTables }}</span> Meja
             </div>
-            <div class="stat-note">Denah meja 01 sampai 50</div>
+            <div class="stat-note">Total meja aktif untuk pelanggan</div>
         </div>
         <div class="stat-icon" style="background: #F1F5F9; color: #1E293B;">
             <i class="fa-solid fa-table-cells" aria-hidden="true"></i>
@@ -374,10 +431,10 @@
     <button type="button" class="btn btn-sm btn-primary" id="btnInlineRetryTables">Coba Lagi</button>
 </div>
 
-{{-- Denah 50 Meja --}}
+{{-- Denah Meja --}}
 <div class="tables-board-card">
     <div class="tables-board-top">
-        <p class="tables-board-hint">Klik 1x pada meja untuk mengubah status (Tersedia atau Terisi).</p>
+        <p class="tables-board-hint">Klik 1x pada meja untuk mengubah status (Tersedia atau Terisi), atau klik ikon &times; untuk menghapus meja.</p>
         <div class="tables-legend" aria-label="Legenda status meja">
             <span class="tables-legend-item">
                 <span class="tables-legend-swatch tables-legend-swatch--available" aria-hidden="true"></span>
@@ -441,13 +498,41 @@
     <span id="adminTableToastText">Status meja diperbarui.</span>
 </div>
 
+{{-- Modal Tambah Meja Baru --}}
+<div id="modalAddTable" class="admin-table-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalAddTableTitle">
+    <div class="admin-table-modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 id="modalAddTableTitle" style="font-size:16px; font-weight:700; color:var(--text-1); margin:0;">Tambah Meja Baru</h3>
+            <button type="button" id="btnCloseAddTableModal" aria-label="Tutup modal" style="background:none; border:none; font-size:18px; color:var(--text-3); cursor:pointer; padding:4px 8px;">&times;</button>
+        </div>
+        <form id="formAddTable">
+            <div style="margin-bottom:14px;">
+                <label for="inputNewTableNumber" style="display:block; font-size:13px; font-weight:600; color:var(--text-1); margin-bottom:6px;">Nomor Meja</label>
+                <input type="number" id="inputNewTableNumber" name="table_number" min="1" max="999" required
+                    style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; font-family:inherit; background:var(--surface); color:var(--text-1);"
+                    placeholder="Contoh: 51">
+                <p id="addTableErrorMsg" style="display:none; color:#DC2626; font-size:12px; margin-top:6px; font-weight:600;"></p>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" class="btn btn-outline" id="btnCancelAddTable">Batal</button>
+                <button type="submit" class="btn btn-primary" id="btnSubmitAddTable">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    <span>Simpan Meja</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const csrfToken = '{{ csrf_token() }}';
     const statusUrl = "{{ route('admin.tables.status') }}";
+    const storeUrl = "{{ route('admin.tables.store') }}";
     const resetUrl = "{{ route('admin.tables.reset') }}";
     const toggleUrlTemplate = "{{ route('admin.tables.toggle', ['tableNumber' => '__NUM__']) }}";
+    const destroyUrlTemplate = "{{ route('admin.tables.destroy', ['tableNumber' => '__NUM__']) }}";
 
     const gridEl = document.getElementById('adminTableGrid');
     const loadingEl = document.getElementById('adminTableGridLoading');
@@ -546,18 +631,30 @@ document.addEventListener('DOMContentLoaded', () => {
             const num = Number(tbl.table_number);
             const isAvailable = tbl.status === 'available';
 
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'admin-table-seat ' + (isAvailable ? 'is-available' : 'is-occupied');
-            btn.dataset.tableNumber = String(num);
-            btn.dataset.status = tbl.status;
-            btn.setAttribute('aria-pressed', isAvailable ? 'false' : 'true');
-            btn.setAttribute(
+            const card = document.createElement('div');
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.className = 'admin-table-seat ' + (isAvailable ? 'is-available' : 'is-occupied');
+            card.dataset.tableNumber = String(num);
+            card.dataset.status = tbl.status;
+            card.setAttribute('aria-pressed', isAvailable ? 'false' : 'true');
+            card.setAttribute(
                 'aria-label',
                 isAvailable
                     ? `Meja ${num}, Tersedia. Klik untuk tandai terisi`
                     : `Meja ${num}, Terisi. Klik untuk tandai tersedia`
             );
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'admin-table-delete-btn';
+            delBtn.title = `Hapus Meja ${num}`;
+            delBtn.setAttribute('aria-label', `Hapus Meja ${num}`);
+            delBtn.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+            delBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                confirmDeleteTable(num, tbl.status);
+            });
 
             const numSpan = document.createElement('span');
             numSpan.className = 'admin-table-seat__num';
@@ -567,11 +664,18 @@ document.addEventListener('DOMContentLoaded', () => {
             statusSpan.className = 'admin-table-seat__status';
             statusSpan.textContent = isAvailable ? 'Tersedia' : 'Terisi';
 
-            btn.appendChild(numSpan);
-            btn.appendChild(statusSpan);
+            card.appendChild(delBtn);
+            card.appendChild(numSpan);
+            card.appendChild(statusSpan);
 
-            btn.addEventListener('click', () => handleToggleTable(num, btn));
-            fragment.appendChild(btn);
+            card.addEventListener('click', () => handleToggleTable(num, card));
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleToggleTable(num, card);
+                }
+            });
+            fragment.appendChild(card);
         });
 
         gridEl.innerHTML = '';
@@ -683,12 +787,142 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // ── Tambah & Hapus Meja ──
+    const modalAddTable = document.getElementById('modalAddTable');
+    const btnOpenAddTable = document.getElementById('btnOpenAddTableModal');
+    const btnCloseAddTable = document.getElementById('btnCloseAddTableModal');
+    const btnCancelAddTable = document.getElementById('btnCancelAddTable');
+    const formAddTable = document.getElementById('formAddTable');
+    const inputNewTableNumber = document.getElementById('inputNewTableNumber');
+    const addTableErrorMsg = document.getElementById('addTableErrorMsg');
+    const btnSubmitAddTable = document.getElementById('btnSubmitAddTable');
+
+    function openAddTableModal() {
+        if (!modalAddTable) return;
+        const maxNum = tablesState.reduce((max, t) => Math.max(max, Number(t.table_number)), 0);
+        if (inputNewTableNumber) inputNewTableNumber.value = String(maxNum + 1);
+        if (addTableErrorMsg) {
+            addTableErrorMsg.style.display = 'none';
+            addTableErrorMsg.textContent = '';
+        }
+        modalAddTable.style.display = 'flex';
+        if (inputNewTableNumber) inputNewTableNumber.focus();
+    }
+
+    function closeAddTableModal() {
+        if (modalAddTable) modalAddTable.style.display = 'none';
+    }
+
+    if (btnOpenAddTable) btnOpenAddTable.addEventListener('click', openAddTableModal);
+    if (btnCloseAddTable) btnCloseAddTable.addEventListener('click', closeAddTableModal);
+    if (btnCancelAddTable) btnCancelAddTable.addEventListener('click', closeAddTableModal);
+    if (modalAddTable) {
+        modalAddTable.addEventListener('click', (e) => {
+            if (e.target === modalAddTable) closeAddTableModal();
+        });
+    }
+
+    if (formAddTable) {
+        formAddTable.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!inputNewTableNumber) return;
+            const tableNum = parseInt(inputNewTableNumber.value, 10);
+            if (addTableErrorMsg) addTableErrorMsg.style.display = 'none';
+            if (btnSubmitAddTable) btnSubmitAddTable.disabled = true;
+
+            try {
+                const res = await fetch(storeUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({ table_number: tableNum })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    const errMsg = (data.errors && data.errors.table_number && data.errors.table_number[0])
+                        || data.message
+                        || 'Gagal menambahkan meja baru.';
+                    if (addTableErrorMsg) {
+                        addTableErrorMsg.textContent = errMsg;
+                        addTableErrorMsg.style.display = 'block';
+                    }
+                    return;
+                }
+
+                renderGrid(data.tables || tablesState);
+                closeAddTableModal();
+                showToast(data.message || `Meja ${tableNum} berhasil ditambahkan.`);
+            } catch (err) {
+                console.error('Add table error:', err);
+                if (addTableErrorMsg) {
+                    addTableErrorMsg.textContent = 'Terjadi kesalahan jaringan saat menambah meja.';
+                    addTableErrorMsg.style.display = 'block';
+                }
+            } finally {
+                if (btnSubmitAddTable) btnSubmitAddTable.disabled = false;
+            }
+        });
+    }
+
+    async function executeDeleteTable(tableNumber) {
+        if (pendingNumbers.has(tableNumber)) return;
+        pendingNumbers.add(tableNumber);
+        hideInlineError();
+
+        try {
+            const url = destroyUrlTemplate.replace('__NUM__', String(tableNumber));
+            const res = await fetch(url, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                }
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+                throw new Error(data.message || `Gagal menghapus Meja ${tableNumber}.`);
+            }
+
+            renderGrid(data.tables || tablesState.filter(t => Number(t.table_number) !== Number(tableNumber)));
+            showToast(data.message || `Meja ${tableNumber} berhasil dihapus.`);
+        } catch (err) {
+            console.error('Delete table error:', err);
+            showInlineError(err.message || `Gagal menghapus Meja ${tableNumber}.`);
+            showToast(err.message || 'Gagal menghapus meja.', true);
+        } finally {
+            pendingNumbers.delete(tableNumber);
+        }
+    }
+
+    function confirmDeleteTable(tableNumber, status) {
+        if (status !== 'available') {
+            showToast(`Meja ${tableNumber} sedang terisi. Kosongkan meja terlebih dahulu sebelum menghapus.`, true);
+            return;
+        }
+
+        if (window.showAdminConfirm) {
+            window.showAdminConfirm({
+                title: `Hapus Meja ${padNo(tableNumber)}?`,
+                message: `Meja ${tableNumber} akan dihapus dari daftar meja admin dan halaman pemesanan pelanggan.`,
+                type: 'danger',
+                confirmText: 'Ya, Hapus Meja',
+                cancelText: 'Batal',
+                onConfirm: () => executeDeleteTable(tableNumber)
+            });
+        } else if (confirm(`Hapus Meja ${tableNumber} dari daftar meja?`)) {
+            executeDeleteTable(tableNumber);
+        }
+    }
+
     if (btnResetAll) {
         btnResetAll.addEventListener('click', () => {
             if (window.showAdminConfirm) {
                 window.showAdminConfirm({
                     title: 'Kosongkan Semua Meja?',
-                    message: 'Seluruh 50 meja akan diubah menjadi status Tersedia. Pastikan tidak ada pelanggan yang masih menempati meja.',
+                    message: `Seluruh ${tablesState.length} meja akan diubah menjadi status Tersedia. Pastikan tidak ada pelanggan yang masih menempati meja.`,
                     type: 'warning',
                     confirmText: 'Ya, Kosongkan Semua',
                     cancelText: 'Batal',

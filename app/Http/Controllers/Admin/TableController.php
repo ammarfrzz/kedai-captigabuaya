@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 class TableController extends Controller
 {
     /**
-     * Tampilkan halaman Kelola Meja (50 meja).
+     * Tampilkan halaman Kelola Meja.
      */
     public function index()
     {
@@ -40,6 +40,96 @@ class TableController extends Controller
             'available_count' => $tables->where('status', CafeTable::STATUS_AVAILABLE)->count(),
             'occupied_count' => $tables->where('status', CafeTable::STATUS_OCCUPIED)->count(),
         ]);
+    }
+
+    /**
+     * Tambah meja baru ke database.
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'table_number' => ['required', 'integer', 'min:1', 'max:999', 'unique:cafe_tables,table_number'],
+        ], [
+            'table_number.required' => 'Nomor meja wajib diisi.',
+            'table_number.integer'  => 'Nomor meja harus berupa angka bulat.',
+            'table_number.min'      => 'Nomor meja minimal adalah 1.',
+            'table_number.max'      => 'Nomor meja maksimal adalah 999.',
+            'table_number.unique'   => 'Nomor meja tersebut sudah terdaftar.',
+        ]);
+
+        $table = CafeTable::create([
+            'table_number' => (int) $validated['table_number'],
+            'status'       => CafeTable::STATUS_AVAILABLE,
+        ]);
+
+        $tables = CafeTable::orderBy('table_number')->get(['id', 'table_number', 'status', 'updated_at']);
+        $message = "Meja {$table->table_number} berhasil ditambahkan.";
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success'         => true,
+                'message'         => $message,
+                'table'           => [
+                    'table_number' => $table->table_number,
+                    'status'       => $table->status,
+                ],
+                'tables'          => $tables,
+                'available_count' => $tables->where('status', CafeTable::STATUS_AVAILABLE)->count(),
+                'occupied_count'  => $tables->where('status', CafeTable::STATUS_OCCUPIED)->count(),
+                'total'           => $tables->count(),
+            ], 201);
+        }
+
+        return back()->with('success', $message);
+    }
+
+    /**
+     * Hapus meja dari database (hanya jika tidak sedang terisi).
+     */
+    public function destroy(Request $request, int $tableNumber)
+    {
+        $table = CafeTable::where('table_number', $tableNumber)->first();
+
+        if (!$table) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Meja nomor {$tableNumber} tidak ditemukan.",
+                ], 404);
+            }
+
+            return back()->with('error', "Meja nomor {$tableNumber} tidak ditemukan.");
+        }
+
+        if (!$table->isAvailable()) {
+            $occupiedMsg = "Meja {$tableNumber} sedang terisi. Kosongkan meja terlebih dahulu sebelum menghapus.";
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $occupiedMsg,
+                ], 422);
+            }
+
+            return back()->with('error', $occupiedMsg);
+        }
+
+        $table->delete();
+
+        $tables = CafeTable::orderBy('table_number')->get(['id', 'table_number', 'status', 'updated_at']);
+        $message = "Meja {$tableNumber} berhasil dihapus.";
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success'         => true,
+                'message'         => $message,
+                'tables'          => $tables,
+                'available_count' => $tables->where('status', CafeTable::STATUS_AVAILABLE)->count(),
+                'occupied_count'  => $tables->where('status', CafeTable::STATUS_OCCUPIED)->count(),
+                'total'           => $tables->count(),
+            ]);
+        }
+
+        return back()->with('success', $message);
     }
 
     /**
